@@ -169,9 +169,24 @@ def read_feed(url, depth=0):
 AVATARS = {}
 
 
+def tidy(t):
+    """Turns a channel post into one plain headline."""
+    t = re.sub(r"<i class=.emoji.*?</i>", " ", t, flags=re.S)
+    t = re.sub(r"<a\b[^>]*>\s*#(.*?)</a>", r" #\1 ", t, flags=re.S)
+    t = re.sub(r"<a\b[^>]*>\s*(?:https?:|@|x\.com|t\.co).*?</a>", " ", t, flags=re.S)
+    lines = [clean(x) for x in re.split(r"<br\s*/?>", t)]
+    t = next((x for x in lines if len(x) >= 25), " ".join(lines))
+    t = re.sub(r"#(LBCINews|LBCI_News|lebanon24|aljadeed\w*|mtv\w*|news)(https?)?", " ", t, flags=re.I).replace("#", "")
+    t = re.sub(r"\S*://\S+|[\U0001F000-\U0001FAFF\u2600-\u27bf\ufe0f]|\bvia\b|(January|February|March|April|May|June|July|August|September|October|November|December) \d+, \d{4}", " ", t)
+    t = re.sub(r"\s+", " ", t).replace("_", " ").strip(" |-:")
+    if t.count('"') == 1:
+        t = t.replace('"', "").strip()
+    return t if len(t) <= 150 else t[:150].rsplit(" ", 1)[0] + "…"
+
+
 def read_channel(url, name, prev):
     """Reads the public web page of a Telegram channel, and keeps what it said earlier today."""
-    items, page = {i["link"]: i for i in prev if i["time"] and NOW - i["time"] < 14 * 3600}, url
+    items, page = {i["link"]: {**i, "title": tidy(i["title"])} for i in prev if i["time"] and NOW - i["time"] < 14 * 3600}, url
     for _ in range(3):
         doc = fetch(page).decode("utf-8", "replace")
         m = re.search(r'tgme_page_photo_image[^>]*>\s*<img src="(https://[^"]+)"', doc)
@@ -190,13 +205,7 @@ def read_channel(url, name, prev):
             links = [html.unescape(u) for u in re.findall(r'href="(https?://[^"]+)"', text[1])]
             links = [u for u in links if not re.match(r"https?://(t\.me|telegram\.me|chat\.whatsapp|whatsapp)", u)]
             best = next((u for u in links if "x.com/" not in u and "twitter.com/" not in u), links[0] if links else f"https://t.me/{post[1]}/{post[2]}")
-            t = re.sub(r"<a\b.*?</a>", " ", text[1], flags=re.S)
-            t = clean(re.split(r"<br\s*/?>\s*<br", re.sub(r"<i class=.emoji.*?</i>", " ", t, flags=re.S))[0])
-            t = re.sub(r"https?://\S+|[\U0001F000-\U0001FAFF\u2600-\u27bf\ufe0f]|\bvia\b|(January|February|March|April|May|June|July|August|September|October|November|December) \d+, \d{4}", " ", t)
-            t = re.sub(r"\s+", " ", t).strip(" |-_:")
-            if t.count('"') == 1:
-                t = t.strip('"').strip()
-            t = t if len(t) <= 150 else t[:150].rsplit(" ", 1)[0] + "…"
+            t = tidy(text[1])
             if t:
                 items[best] = {"title": t, "link": best, "desc": "", "img": "", "time": when(stamp[-1])}
         if not ids or min(ids) < 2:
@@ -252,7 +261,7 @@ def useful(it, sec):
     if sec.get("exclude") and (re.search(sec["exclude"], t) or re.search(sec["exclude_link"], link)):
         return False
     # The Lebanese outlets also carry foreign news, which belongs elsewhere.
-    if sec.get("foreign") and re.search(sec["foreign"], t) and not re.search(sec["home"], t):
+    if sec.get("foreign") and (it.get("channel") or re.search(sec["foreign"], t)) and not re.search(sec["home"], t.replace("كتائب حزب الله", "")):
         return False
     if len(t) < 18 or re.search(r"/(video|videos|watch|live-tv)/", link):
         return False
@@ -312,12 +321,17 @@ def latest(sec, items, stories):
     conf = sec.get("latest")
     if not conf:
         return []
-    out, seen, count = [], [words(s["title"]) for s in stories], {}
+    out, seen, count, guests = [], [words(s["title"]) for s in stories], {}, set()
     for i in sorted((i for i in items if i["time"] and useful(i, sec)), key=lambda i: -i["time"]):
         w = words(i["title"])
         weighty = (WEIGHTY_AR if sec["lang"] == "ar" else WEIGHTY).search(i["title"])
         if NOW - i["time"] > conf["hours"] * 3600 or not weighty or OPINION.search(urllib.parse.unquote(i["link"])):
             continue
+        guest = re.match(r'[^:]*?(\S+) لـ ?["“«A-Z]?[^:]{0,20}:', i["title"])  # one line per interview
+        if guest and guest[1] in guests:
+            continue
+        if guest:
+            guests.add(guest[1])
         if count.get(i["src"], 0) >= conf["per_source"] or any(same(w, x) for x in seen):
             continue
         seen.append(w)
