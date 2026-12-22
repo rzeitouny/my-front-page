@@ -39,8 +39,11 @@ main button[aria-expanded=true] svg{background:var(--c);color:var(--bg);transfor
 section>ul>li p{grid-column:1/-1;font-size:15px;line-height:1.5;padding-top:8px;max-width:62ch}section[lang=ar]>ul>li p{line-height:1.75}.none{color:var(--soft);padding-block:8px}
 h3{font-size:16px;line-height:1.3;font-weight:600}.top h3{font-size:20px;line-height:1.25;font-weight:700}
 [lang=ar] h3{line-height:1.5}[lang=ar] .top h3{font-size:19px;line-height:1.5}small{display:block;font-size:13px;margin-top:3px}
-.now{background:var(--gap);border-radius:12px;padding:8px 12px 4px;margin:6px 0 12px;break-inside:avoid}.now h3{display:flex;align-items:center;gap:8px;font-size:15px}.now h3 i{width:9px;height:9px;border-radius:50%;background:var(--red)}
-.now li+li,.now details{border-top:1px solid var(--line)}.now a{display:flex;gap:10px;align-items:flex-start;padding-block:9px;font-size:15px;line-height:1.55}.now b{font-size:13px;color:var(--c);flex:none}.now time{color:var(--soft);font-size:13px;white-space:nowrap}.now .logo{width:22px;height:22px;flex:none;margin-top:1px}.now summary{color:var(--c);font-size:14px}
+.now{background:var(--gap);border-radius:12px;padding:6px 12px 8px;margin:6px 0 14px;--row:58px}.now h3{display:flex;align-items:center;gap:8px;font-size:15px}.now h3 i{width:9px;height:9px;border-radius:50%;background:var(--red)}
+.roll{position:relative;padding-right:14px}.roll ul{height:calc(var(--row)*3);overflow-y:auto;scrollbar-width:none;transition:opacity .35s;-webkit-mask:linear-gradient(#0000,#000 7px calc(100% - 7px),#0000);mask:linear-gradient(#0000,#000 7px calc(100% - 7px),#0000)}.roll ul::-webkit-scrollbar{display:none}.roll ul:focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radius:6px}
+.now li{height:var(--row)}.now li+li{border-top:1px solid var(--line)}.now li a{height:100%;display:flex;gap:10px;align-items:center;font-size:15px}.now .t{flex:1;line-height:1.5;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.now a b{font-size:12px;color:var(--c);flex:none;max-width:64px}.now time{color:var(--soft);font-size:13px;white-space:nowrap;flex:none}.now .logo{width:24px;height:24px;flex:none}
+.bar{position:absolute;inset:4px 0 4px auto;width:14px;margin-right:-6px;touch-action:none;cursor:grab}.bar::before{content:"";position:absolute;inset:0 5px;border-radius:2px;background:var(--line)}.bar b{position:absolute;left:4px;width:6px;top:0;height:30px;border-radius:3px;background:var(--c)}.bar:active{cursor:grabbing}
+.now .hold{margin-inline-start:auto;width:44px;height:36px}.now .hold svg{width:24px;height:24px;background:none;stroke-width:2.2;transform:none!important;color:var(--soft)}.hold .go,.hold[aria-pressed=true] .ii{display:none}.hold[aria-pressed=true] .go{display:inline}
 footer{border-top:1px solid var(--line);font-size:15px;color:var(--soft);padding-block:4px 10px}summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--ink);cursor:pointer}footer p{max-width:66ch;margin-bottom:10px}
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:2;display:grid;grid-template-columns:repeat(5,1fr)}
 nav a{min-height:50px;display:grid;place-items:center;align-content:center;gap:4px;font-size:13px;line-height:1.3}nav i{width:22px;height:5px;border-radius:3px;background:var(--c);opacity:.35}nav a[aria-current] i{opacity:1;width:38px}nav a[aria-current]{font-weight:700}
@@ -62,26 +65,47 @@ nav a{min-height:50px;display:grid;place-items:center;align-content:center;gap:4
 <p>Sources at the last update:</p><ul>%SOURCES%</ul></details></footer>
 <nav aria-label="Sections">%NAV%</nav>
 <script>
-{const main=document.querySelector('main'),born=Date.now(),stamp=+document.body.dataset.stamp;
-main.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const p=document.getElementById(b.getAttribute('aria-controls')),o=p.hidden;p.hidden=!o;b.setAttribute('aria-expanded',o)});
+{const main=document.querySelector('main'),calm=matchMedia('(prefers-reduced-motion:reduce)');let stamp=+document.body.dataset.stamp,held=false,stop=()=>{};
+main.addEventListener('click',ev=>{const b=ev.target.closest('button[aria-controls]');if(!b)return;const p=document.getElementById(b.getAttribute('aria-controls')),o=p.hidden;p.hidden=!o;b.setAttribute('aria-expanded',o)});
 const bad=i=>{if(i.className==='logo'){const b=document.createElement('b');b.textContent=i.alt;i.replaceWith(b)}else i.remove()};
-document.querySelectorAll('main img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.loading!=='lazy')bad(i);else i.addEventListener('error',()=>bad(i))});
+const images=()=>main.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.loading!=='lazy')bad(i);else i.addEventListener('error',()=>bad(i))});
 const ago=(t,ar)=>{const m=Math.max(1,Math.round((Date.now()/1000-t)/60)),f=new Intl.RelativeTimeFormat(ar?'ar-LB-u-nu-latn':'en-GB',{style:ar?'long':'short',numeric:'always'});return m<60?f.format(-m,'minute'):m<1440?f.format(-Math.round(m/60),'hour'):f.format(-Math.round(m/1440),'day')};
-const times=()=>{document.querySelectorAll('time').forEach(t=>t.textContent=ago(+t.dataset.t,t.closest('[lang=ar]')));const w=document.getElementById('when'),late=Date.now()/1000-stamp>10800;w.textContent=(late?'Not refreshed since ':'Updated ')+ago(stamp);w.classList.toggle('late',late)};
-times();setInterval(times,60000);
+const times=()=>{main.querySelectorAll('time').forEach(t=>{const full=ago(+t.dataset.t,t.closest('[lang=ar]'));if('short' in t.dataset){const m=Math.max(1,Math.round((Date.now()/1000-t.dataset.t)/60));t.textContent=m<60?m+' د':Math.round(m/60)+' س';t.setAttribute('aria-label',full);t.title=full}else t.textContent=full});const w=document.getElementById('when'),late=Date.now()/1000-stamp>10800;w.textContent=(late?'Not refreshed since ':'Updated ')+ago(stamp);w.classList.toggle('late',late)};
+
+// The latest news box: three lines that move on by themselves, one at a time.
+const roll=(from=0)=>{stop();const box=main.querySelector('.now');if(!box)return;
+const ul=box.querySelector('ul'),bar=box.querySelector('.bar'),b=bar.firstElementChild,hold=box.querySelector('.hold');
+let frame=0,over=false,seen=true,rest=0,alive=true;const max=()=>ul.scrollHeight-ul.clientHeight,row=()=>ul.children[0].offsetHeight;
+const thumb=()=>{const h=Math.max(26,bar.clientHeight*ul.clientHeight/ul.scrollHeight);b.style.height=h+'px';b.style.transform=`translateY(${max()>0?ul.scrollTop/max()*(bar.clientHeight-h):0}px)`};
+const wait=(ms=9000)=>{cancelAnimationFrame(frame);rest=Date.now()+ms};
+const glide=to=>{const y=ul.scrollTop,t0=performance.now(),D=1100;const go=t=>{const k=Math.min(1,(t-t0)/D),q=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;ul.scrollTop=y+(to-y)*q;if(k<1)frame=requestAnimationFrame(go)};frame=requestAnimationFrame(go)};
+const step=()=>{if(!alive||held||over||!seen||document.hidden||Date.now()<rest||calm.matches||max()<=0)return;
+if(ul.scrollTop>=max()-2){ul.style.opacity=0;setTimeout(()=>{ul.scrollTop=0;ul.style.opacity=1},380)}else glide(Math.min(max(),(Math.round(ul.scrollTop/row())+1)*row()))};
+const timer=setInterval(step,4500),io=new IntersectionObserver(x=>seen=x[0].isIntersecting);io.observe(box);
+ul.addEventListener('scroll',thumb,{passive:true});ul.addEventListener('wheel',()=>wait(),{passive:true});ul.addEventListener('touchstart',()=>{over=true;wait()},{passive:true});ul.addEventListener('touchend',()=>{over=false;wait()},{passive:true});ul.addEventListener('touchcancel',()=>{over=false;wait()},{passive:true});ul.addEventListener('keydown',()=>wait());
+box.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){over=true;cancelAnimationFrame(frame)}});box.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')over=false});
+let grab=null;const drag=e=>{const h=b.offsetHeight,r=bar.getBoundingClientRect();ul.scrollTop=(e.clientY-r.top-grab)/(r.height-h)*max()};
+bar.addEventListener('pointerdown',e=>{wait();const r=b.getBoundingClientRect();grab=e.clientY>=r.top&&e.clientY<=r.bottom?e.clientY-r.top:r.height/2;bar.setPointerCapture(e.pointerId);drag(e)});bar.addEventListener('pointermove',e=>{if(grab!==null)drag(e)});bar.addEventListener('pointerup',()=>{grab=null;wait()});bar.addEventListener('pointercancel',()=>{grab=null});
+const mark=()=>{hold.setAttribute('aria-pressed',held)};hold.addEventListener('click',()=>{held=!held;mark();if(!held)rest=0;else cancelAnimationFrame(frame)});mark();hold.hidden=calm.matches;
+ul.scrollTop=from;thumb();stop=()=>{alive=false;clearInterval(timer);cancelAnimationFrame(frame);io.disconnect()}};
+
+const mount=from=>{images();times();roll(from)};mount(0);setInterval(times,60000);
 const latest=async()=>+await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text();
-const fresh=async()=>{if(document.hidden||Date.now()-born<20000||main.querySelector('[aria-expanded=true],details[open]')||scrollY>200)return;try{if(await latest()>stamp)location.reload()}catch{}};
+// Puts the newest version in place without the page jumping. While you are reading, only the latest news box changes.
+const update=async all=>{const v=await latest();if(!(v>stamp))return false;const d=new DOMParser().parseFromString(await(await fetch('./?'+v,{cache:'no-store'})).text(),'text/html'),n=d.querySelector('main');if(!n||+d.body.dataset.stamp<=stamp)return false;
+const box=main.querySelector('.now'),fresh=n.querySelector('.now'),first=box?.querySelector('li a')?.href,y=box?.querySelector('ul').scrollTop||0;
+if(all||(scrollY<200&&!main.querySelector('[aria-expanded=true]')))main.replaceChildren(...n.children);else if(box&&fresh)box.replaceWith(fresh);else return false;
+stamp=+d.body.dataset.stamp;const same=[...main.querySelectorAll('.now li a')].findIndex(a=>a.href===first);mount(y>4&&same>=0?y+same*58:0);T=tabs();mark();return true};
+const quiet=()=>{if(!document.hidden)update().catch(()=>{})};
 const pull=document.getElementById('pull');let y0=null,d=0,t0;
 const say=(t,ms)=>{pull.textContent=t;pull.classList.add('on');clearTimeout(t0);if(ms)t0=setTimeout(()=>pull.classList.remove('on'),ms)};
-addEventListener('touchstart',e=>{y0=scrollY<=0&&e.touches.length===1?e.touches[0].clientY:null;d=0},{passive:true});
+addEventListener('touchstart',e=>{y0=scrollY<=0&&e.touches.length===1&&!e.target.closest?.('.roll')?e.touches[0].clientY:null;d=0},{passive:true});
 addEventListener('touchmove',e=>{if(y0===null)return;d=e.touches[0].clientY-y0;if(d>30&&scrollY<=0)say(d>90?'Let go to refresh':'Pull down to refresh');else pull.classList.remove('on')},{passive:true});
-addEventListener('touchend',async()=>{if(y0===null)return;y0=null;if(d<=90||scrollY>0){pull.classList.remove('on');return}say('Checking for news');try{if(await latest()>stamp)location.reload();else say('You have the latest, from '+ago(stamp),2500)}catch{say('No connection. Try again.',2500)}});
-// On opening, make sure the phone is not showing an older saved copy.
-(async()=>{try{const v=await latest();if(v>stamp&&sessionStorage.getItem('v')!=v){sessionStorage.setItem('v',v);location.reload()}}catch{}})();
-document.addEventListener('visibilitychange',fresh);setInterval(fresh,60000);
-const L=[...document.querySelectorAll('nav a')],T=L.map(a=>document.querySelector(a.getAttribute('href')));
+addEventListener('touchend',async()=>{if(y0===null)return;y0=null;if(d<=90||scrollY>0){pull.classList.remove('on');return}say('Checking for news');try{say(await update(true)?'Updated':'You have the latest, from '+ago(stamp),2500)}catch{say('No connection. Try again.',2500)}});
+const L=[...document.querySelectorAll('nav a')],tabs=()=>L.map(a=>document.querySelector(a.getAttribute('href')));let T=tabs();
 const mark=()=>{let n=0;T.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.35)n=i});if(scrollY>0&&innerHeight+scrollY>=document.body.scrollHeight-4)n=T.length-1;L.forEach((a,i)=>i===n?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};
-addEventListener('scroll',mark,{passive:true});mark();}
+addEventListener('scroll',mark,{passive:true});mark();
+quiet();document.addEventListener('visibilitychange',quiet);setInterval(quiet,60000);}
 </script>
 </body>
 </html>

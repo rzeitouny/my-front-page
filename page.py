@@ -24,11 +24,10 @@ def badge(name, logos):
 def running(sec, logos):
     if not sec["news"]:
         return ""
-    c = sec["latest"]
-    row = lambda s: f'<li><a href="{e(s["link"])}">{badge(s["src"], logos)}<span>{e(s["title"])} <time data-t="{int(s["time"])}">{clock(s["time"])}</time></span></a></li>'
-    rows = [row(s) for s in sec["news"]]
-    rest = f'<details><summary>{e(c["more"])}</summary><ul>{"".join(rows[c["show"]:])}</ul></details>' if rows[c["show"]:] else ""
-    return f'<div class="now"><h3><i></i>{e(c["title"])}</h3><ul>{"".join(rows[:c["show"]])}</ul>{rest}</div>'
+    ar = sec["lang"] == "ar"
+    rows = "".join(f'<li><a href="{e(s["link"])}">{badge(s["src"], logos)}<span class="t" title="{e(s["title"])}">{e(s["title"])}</span><time data-t="{int(s["time"])}" data-short>{clock(s["time"])}</time></a></li>' for s in sec["news"])
+    return (f'<div class="now"><h3><i></i>{e(sec["latest"]["title"])}<button type="button" class="hold" aria-pressed="false" aria-label="{"إيقاف الحركة" if ar else "Pause"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ii" d="M9 6v12M15 6v12"/><path class="go" d="M9 6l9 6-9 6z"/></svg></button></h3>'
+            f'<div class="roll"><ul tabindex="0" aria-label="{e(sec["latest"]["title"])}">{rows}</ul><div class="bar" aria-hidden="true"><b></b></div></div></div>')
 
 
 def item(s, key, first, ar, logos, shorten):

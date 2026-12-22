@@ -347,8 +347,6 @@
    ],
    "latest": {
     "title": "آخر الأخبار",
-    "more": "المزيد",
-    "show": 6,
     "max": 30,
     "hours": 12,
     "per_source": 8

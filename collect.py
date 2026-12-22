@@ -337,6 +337,7 @@ def latest(sec, items, stories):
         seen.append(w)
         count[i["src"]] = count.get(i["src"], 0) + 1
         out.append({k: i[k] for k in ("title", "link", "time", "src")})
+        out[-1]["title"] = re.sub(r"^" + re.escape(i["src"]) + r"\s*[:：-]\s*", "", i["title"])  # the logo already says who
         if len(out) == conf["max"]:
             break
     return out
