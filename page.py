@@ -1,5 +1,6 @@
 """Turns the chosen stories into the page."""
 import html
+import json
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -44,7 +45,7 @@ def item(s, key, first, ar, logos, shorten):
             f'<a href="{e(s["link"])}"><span><h3>{e(s["title"])}</h3>{also}</span>{pic}</a><p id="{key}" hidden>{text}</p></li>')
 
 
-def render(data, status, now, shorten, logos):
+def render(data, status, now, shorten, logos, live):
     secs, nav = {}, []
     for sec in data:
         ar, k = sec["lang"] == "ar", sec["id"]
@@ -59,6 +60,6 @@ def render(data, status, now, shorten, logos):
     # On a wide screen each block is a column, so a section is never cut in two.
     blocks = "\n".join('<div class="g">' + "\n".join(secs.pop(k) for k in g if k in secs) + "</div>" for g in (("world", "arab"), ("us", "uk"), tuple(s["id"] for s in data)))
     out = (Path(__file__).parent / "template.html").read_text("utf-8")
-    for a, b in (("%SECTIONS%", blocks), ("%NAV%", "".join(nav)), ("%SOURCES%", rows), ("%STAMP%", str(int(now))), ("%CLOCK%", clock(now))):
+    for a, b in (("%SECTIONS%", blocks), ("%NAV%", "".join(nav)), ("%LIVE%", json.dumps(live, ensure_ascii=False).replace("<", "\\u003c")), ("%SOURCES%", rows), ("%STAMP%", str(int(now))), ("%CLOCK%", clock(now))):
         out = out.replace(a, b)
     return out

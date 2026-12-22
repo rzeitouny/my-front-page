@@ -501,6 +501,18 @@ def gather(sec, src, prev):
     return items, err, NOW if items else prev.get("ok", 0)
 
 
+def live_rules(conf, shown):
+    """What the page needs in order to add new posts by itself: the channels and the same filters."""
+    sec = next((s for s in conf["sections"] if s.get("latest")), None)
+    if not sec or not conf.get("helper"):
+        return {}
+    js = lambda p: re.sub(r"\\w", r"[\\p{L}\\p{N}_]", p)  # Arabic letters count as letters in the browser too
+    return {"url": conf["helper"], "section": sec["id"], "hours": sec["latest"]["hours"], "max": sec["latest"]["max"],
+            "home": js(sec["home"]), "weighty": js(WEIGHTY_AR.pattern), "skip": js(SKIP_AR.pattern), "stop": sorted(w for w in STOP_N if w),
+            "channels": [{"src": x["name"], "c": x["feeds"][0].rsplit("/", 1)[-1], "must": js(x.get("must", "")), "logo": shown.get(x["name"], "")}
+                         for x in sec["sources"] if x.get("channel")]}
+
+
 def main():
     conf = json.loads((ROOT / "sources.json").read_text("utf-8"))
     try:  # what the page showed last time, so a site that is down keeps its stories
@@ -569,7 +581,7 @@ def main():
         data.append({**sec, "stories": chosen[sec["id"]], "news": latest(sec, pools.get(sec["id"], []), chosen[sec["id"]])})
     from page import render
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "index.html").write_text(render(data, status, NOW, shorten, shown), "utf-8")
+    (OUT / "index.html").write_text(render(data, status, NOW, shorten, shown, live_rules(conf, shown)), "utf-8")
     (OUT / "state.json").write_text(json.dumps(state, ensure_ascii=False), "utf-8")
     (OUT / "version.txt").write_text(str(int(NOW)))
     for f in (ROOT / "static").iterdir():

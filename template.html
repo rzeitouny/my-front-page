@@ -64,6 +64,7 @@ nav a{min-height:50px;display:grid;place-items:center;align-content:center;gap:4
 <p>Stories carried by several outlets come first, then hard news and the newest. The same story is shown once. Sport, celebrity and lifestyle are left out. The red label appears only when an outlet marks a story as its own exclusive.</p>
 <p>Sources at the last update:</p><ul>%SOURCES%</ul></details></footer>
 <nav aria-label="Sections">%NAV%</nav>
+<script type="application/json" id="live">%LIVE%</script>
 <script>
 {const main=document.querySelector('main'),calm=matchMedia('(prefers-reduced-motion:reduce)');let stamp=+document.body.dataset.stamp,held=false,stop=()=>{};
 main.addEventListener('click',ev=>{const b=ev.target.closest('button[aria-controls]');if(!b)return;const p=document.getElementById(b.getAttribute('aria-controls')),o=p.hidden;p.hidden=!o;b.setAttribute('aria-expanded',o)});
@@ -89,19 +90,41 @@ bar.addEventListener('pointerdown',e=>{wait();const r=b.getBoundingClientRect();
 const mark=()=>{hold.setAttribute('aria-pressed',held)};hold.addEventListener('click',()=>{held=!held;mark();if(!held)rest=0;else cancelAnimationFrame(frame)});mark();hold.hidden=calm.matches;
 ul.scrollTop=from;thumb();stop=()=>{alive=false;clearInterval(timer);cancelAnimationFrame(frame);io.disconnect()}};
 
-const mount=from=>{images();times();roll(from)};mount(0);setInterval(times,60000);
+// Reads the channels at the moment the page is open and adds what is new to the box.
+const R=JSON.parse(document.getElementById('live').textContent||'{}'),re=(p,f='u')=>p?new RegExp(p,f):null,H=re(R.home),W=re(R.weighty),K=re(R.skip),STOP=new Set(R.stop||[]);let extra=[];
+const norm=s=>s.toLowerCase().replace(/[\u064b-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\p{L}\p{N}_\s]/gu,' ');
+const words=s=>new Set(norm(s).split(/\s+/).filter(w=>w&&!STOP.has(w)&&(w.length>2||/^\d+$/.test(w))).map(w=>/^[\u0600-\u06ff]/.test(w)?w.replace(/^(وال|بال|كال|فال|لل|ال)(?=.{3})/,''):w));
+const same=(a,b)=>{let n=0;for(const w of a)if(b.has(w))n++;const m=Math.min(a.size,b.size)||1;return n>=4&&n/m>=.4||n>=3&&n/m>=.5||n>=2&&n/(a.size+b.size-n)>=.45};
+const tidy=el=>{const c=el.cloneNode(true);c.querySelectorAll('i.emoji,tg-emoji').forEach(x=>x.replaceWith(' '));c.querySelectorAll('a').forEach(a=>{const t=a.textContent.trim();if(/^(https?:|@|x\.com|t\.co)/.test(t))a.replaceWith(' ')});c.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));
+const l=c.textContent.split('\n').map(x=>x.replace(/[\u200b-\u200f\u202a-\u202e\ufeff]/g,'').replace(/\s+/g,' ').trim());let t=l.find(x=>x.length>=25)||l.join(' ');
+t=t.replace(/#(LBCINews|LBCI_News|lebanon24|aljadeed\w*|mtv\w*|news)(https?)?/gi,' ').replace(/#/g,'').replace(/\S*:\/\/\S+|[\u{1F000}-\u{1FAFF}\u2600-\u27bf\ufe0f]|\bvia\b|(January|February|March|April|May|June|July|August|September|October|November|December) \d+, \d{4}/gu,' ').replace(/_/g,' ').replace(/\s+/g,' ').replace(/^[\s|:-]+|[\s|:-]+$/g,'');
+if((t.match(/"/g)||[]).length===1)t=t.replace('"','').trim();return t.length<=150?t:t.slice(0,150).replace(/\s\S*$/,'')+'…'};
+const read=async c=>{const r=await fetch(R.url+'?c='+c.c);if(!r.ok)throw 0;const d=new DOMParser().parseFromString(await r.text(),'text/html'),must=re(c.must);
+return[...d.querySelectorAll('.tgme_widget_message[data-post]')].map(m=>{const x=m.querySelector('.tgme_widget_message_text.js-message_text'),at=[...m.querySelectorAll('time[datetime]')].pop();if(!x||!at)return null;
+const u=[...x.querySelectorAll('a[href]')].map(a=>a.href).filter(h=>/^https?:/.test(h)&&!/^https?:\/\/(t\.me|telegram\.me|chat\.whatsapp|whatsapp)/.test(h)),link=u.find(h=>!/\/\/(www\.)?(x|twitter)\.com\//.test(h))||u[0]||'https://t.me/'+m.dataset.post;
+let t=tidy(x);if(t.startsWith(c.src))t=t.slice(c.src.length).replace(/^\s*[:-]\s*/,'');return{t,link,at:Math.floor(new Date(at.dateTime)/1000),src:c.src,logo:c.logo}}).filter(i=>i&&i.t.length>=18&&H.test(i.t.replace('كتائب حزب الله',''))&&W.test(i.t)&&!K.test(i.t)&&(!must||must.test(i.t)))};
+const line=i=>{const l=document.createElement('li'),a=document.createElement('a'),s=document.createElement('span'),m=document.createElement('time');a.href=i.link;let g;if(i.logo){g=new Image();g.className='logo';g.referrerPolicy='no-referrer';g.onerror=()=>bad(g);g.alt=g.title=i.src;g.src=i.logo}else{g=document.createElement('b');g.textContent=i.src}
+s.className='t';s.textContent=s.title=i.t;m.dataset.t=i.at;m.dataset.short='';a.append(g,s,m);l.append(a);return l};
+// Adds the new posts to the box in time order. Returns how many were added.
+const merge=()=>{const ul=main.querySelector('.now ul');if(!ul||!extra.length)return 0;const rows=[...ul.children],known=[...ul.querySelectorAll('.t'),...main.querySelectorAll('#'+R.section+'>ul h3')].map(x=>words(x.textContent)),links=new Set([...ul.querySelectorAll('a')].map(a=>a.href));let n=0;
+for(const i of extra){if(Date.now()/1000-i.at>R.hours*3600||links.has(i.link))continue;const w=words(i.t);if(known.some(k=>same(w,k)))continue;known.push(w);links.add(i.link);rows.push(line(i));n++}
+if(n){rows.sort((a,b)=>b.querySelector('time').dataset.t-a.querySelector('time').dataset.t);ul.replaceChildren(...rows.slice(0,R.max))}return n};
+let busy=null,last=0;const live=force=>{if(!R.url||busy)return busy||Promise.resolve(0);if(!force&&Date.now()-last<55000)return Promise.resolve(0);last=Date.now();
+return busy=Promise.allSettled(R.channels.map(read)).then(a=>{const ok=a.filter(x=>x.status==='fulfilled');if(!ok.length)return 0;extra=ok.flatMap(x=>x.value).sort((a,b)=>b.at-a.at);const ul=main.querySelector('.now ul'),y=ul?.scrollTop||0,top=ul?.children[Math.round(y/58)];const n=merge();if(n){times();roll(y>4&&top?Math.max(0,[...ul.children].indexOf(top))*58:0)}return n}).finally(()=>busy=null)};
+
+const mount=from=>{merge();images();times();roll(from)};mount(0);setInterval(times,60000);
 const latest=async()=>+await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text();
 // Puts the newest version in place without the page jumping. While you are reading, only the latest news box changes.
 const update=async all=>{const v=await latest();if(!(v>stamp))return false;const d=new DOMParser().parseFromString(await(await fetch('./?'+v,{cache:'no-store'})).text(),'text/html'),n=d.querySelector('main');if(!n||+d.body.dataset.stamp<=stamp)return false;
 const box=main.querySelector('.now'),fresh=n.querySelector('.now'),first=box?.querySelector('li a')?.href,y=box?.querySelector('ul').scrollTop||0;
 if(all||(scrollY<200&&!main.querySelector('[aria-expanded=true]')))main.replaceChildren(...n.children);else if(box&&fresh)box.replaceWith(fresh);else return false;
 stamp=+d.body.dataset.stamp;const same=[...main.querySelectorAll('.now li a')].findIndex(a=>a.href===first);mount(y>4&&same>=0?y+same*58:0);T=tabs();mark();return true};
-const quiet=()=>{if(!document.hidden)update().catch(()=>{})};
+const quiet=()=>{if(!document.hidden)update().catch(()=>{}).then(()=>live())};
 const pull=document.getElementById('pull');let y0=null,d=0,t0;
 const say=(t,ms)=>{pull.textContent=t;pull.classList.add('on');clearTimeout(t0);if(ms)t0=setTimeout(()=>pull.classList.remove('on'),ms)};
 addEventListener('touchstart',e=>{y0=scrollY<=0&&e.touches.length===1&&!e.target.closest?.('.roll')?e.touches[0].clientY:null;d=0},{passive:true});
 addEventListener('touchmove',e=>{if(y0===null)return;d=e.touches[0].clientY-y0;if(d>30&&scrollY<=0)say(d>90?'Let go to refresh':'Pull down to refresh');else pull.classList.remove('on')},{passive:true});
-addEventListener('touchend',async()=>{if(y0===null)return;y0=null;if(d<=90||scrollY>0){pull.classList.remove('on');return}say('Checking for news');try{say(await update(true)?'Updated':'You have the latest, from '+ago(stamp),2500)}catch{say('No connection. Try again.',2500)}});
+addEventListener('touchend',async()=>{if(y0===null)return;y0=null;if(d<=90||scrollY>0){pull.classList.remove('on');return}say('Checking for news');try{const u=await update(true),n=await live(true);say(u||n?'Updated':'You have the latest',2500)}catch{say('No connection. Try again.',2500)}});
 const L=[...document.querySelectorAll('nav a')],tabs=()=>L.map(a=>document.querySelector(a.getAttribute('href')));let T=tabs();
 const mark=()=>{let n=0;T.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.35)n=i});if(scrollY>0&&innerHeight+scrollY>=document.body.scrollHeight-4)n=T.length-1;L.forEach((a,i)=>i===n?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};
 addEventListener('scroll',mark,{passive:true});mark();
