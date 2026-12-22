@@ -422,23 +422,30 @@ def key_of(sec, src):
     return f'{sec["id"]}/{src["name"]}' + (" channel" if src.get("channel") else "")
 
 
+def gather(sec, src, prev):
+    """Channels are read every time. Websites are read at most every 13 minutes, to go easy on them."""
+    if not src.get("channel") and prev.get("items") and NOW - prev.get("ok", 0) < 13 * 60:
+        return [dict(i) for i in prev["items"]], "", prev["ok"]
+    items, err = collect(sec, src, prev.get("items", []))
+    return items, err, NOW if items else prev.get("ok", 0)
+
+
 def main():
     conf = json.loads((ROOT / "sources.json").read_text("utf-8"))
     try:  # what the page showed last time, so a site that is down keeps its stories
-        old = json.loads(fetch(SITE_URL + "/state.json").decode()) if SITE_URL else json.loads((OUT / "state.json").read_text("utf-8"))
+        old = json.loads(fetch(SITE_URL + f"/state.json?{int(NOW)}").decode()) if SITE_URL else json.loads((OUT / "state.json").read_text("utf-8"))
     except Exception:
         old = {}
     jobs = [(s, x) for s in conf["sections"] for x in s["sources"]]
     with cf.ThreadPoolExecutor(12) as ex:
-        results = list(ex.map(lambda j: collect(*j, old.get("sources", {}).get(key_of(*j), {}).get("items", [])), jobs))
+        results = list(ex.map(lambda j: gather(*j, old.get("sources", {}).get(key_of(*j), {})), jobs))
     status, pools, state = [], {}, {"sources": {}}
-    for (sec, src), (items, err) in zip(jobs, results):
+    for (sec, src), (items, err, ok_at) in zip(jobs, results):
         key = key_of(sec, src)
         prev = old.get("sources", {}).get(key, {})
-        ok_at = NOW if items else prev.get("ok", 0)
         if not items:
             items = prev.get("items", [])
-        slim = [{k: i.get(k) for k in ("title", "link", "desc", "img", "time", "src", "sec", "pos", "tag", "anchor", "max_age", "channel")} for i in items[: 250 if src.get("channel") else 25]]
+        slim = [{k: i.get(k) for k in ("title", "link", "desc", "img", "time", "src", "sec", "pos", "tag", "anchor", "max_age", "channel")} for i in items[: 250 if src.get("channel") else 60]]
         for i in slim:
             i["desc"] = shorten(i["desc"] or "", i["title"], 600)
         state["sources"][key] = {"ok": ok_at, "items": slim}
@@ -447,7 +454,7 @@ def main():
         print(("ok  " if not err else "FAIL"), key, len(items), err)
     # Logos hardly ever change, so each one is looked up once a week.
     logos, want = old.get("logos", {}), {}
-    for (sec, src), (items, _) in zip(jobs, results):
+    for (sec, src), (items, *_) in zip(jobs, results):
         if src.get("logo"):
             logos[src["name"]] = {"url": src["logo"], "at": NOW}
         elif src.get("channel"):
@@ -468,8 +475,13 @@ def main():
     everything = [c for v in chosen.values() for c in v]
     if len(everything) < 5:
         sys.exit("Almost nothing could be read, so the page was left as it was.")
+    known = old.get("pages", {})  # each article page is opened once, not on every update
+    for c in everything:
+        if c["link"] in known:
+            c.update(known[c["link"]])
     with cf.ThreadPoolExecutor(8) as ex:
-        list(ex.map(fill, everything))
+        list(ex.map(fill, [c for c in everything if c["link"] not in known]))
+    state["pages"] = {c["link"]: {"img": c["img"], "desc": shorten(c["desc"] or "", c["title"], 600)} for c in everything}
     for v in chosen.values():  # the big story at the top of a section needs a photo
         n = next((n for n, c in enumerate(v) if c["img"]), 0)
         v.insert(0, v.pop(n)) if v else None

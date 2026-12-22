@@ -15,12 +15,13 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#101214);--ink:light-dark(#14171a,#f1f2f3);--soft:light-dark(#5c646b,#a5adb4);--line:light-dark(#e4e6e8,#2a2f33);--gap:light-dark(#f1f2f4,#1b1f22);--red:#d3283a;
 --world:light-dark(#1c3fd1,#9db2ff);--us:light-dark(#a03e12,#ffb18a);--uk:light-dark(#7a2465,#f0a6d8);--lebanon:light-dark(#0c5a45,#7fd6b8);--israel:light-dark(#0a6580,#84d3ea)}
-*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:4px}
+*{box-sizing:border-box;min-width:0}html{overscroll-behavior-y:contain;scroll-behavior:smooth;scroll-padding-top:4px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
 [lang=ar]{font-family:"IBM Plex Sans Arabic","Geeza Pro",Tahoma,sans-serif}
 a{color:inherit;text-decoration:none}a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radius:6px}
 h1,h2,h3,p,ul{margin:0;padding:0}h3{text-wrap:pretty;overflow-wrap:anywhere}
 header,section,footer{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+#pull{position:fixed;inset:calc(8px + env(safe-area-inset-top,0px)) 0 auto;margin:auto;width:max-content;max-width:90vw;background:var(--ink);color:var(--bg);border-radius:20px;padding:8px 16px;font-size:14px;font-weight:600;z-index:3;opacity:0;pointer-events:none;transition:opacity .15s}#pull.on{opacity:1}
 header{padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:6px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 h1{font-size:22px;line-height:1.2;white-space:nowrap}header p{font-size:13px;color:var(--soft);text-align:end}header p.late{color:var(--red);font-weight:600}
 section{padding-block:0 6px}section+section,.g+.g{border-top:8px solid var(--gap)}#world+#arab{border-top:1px solid var(--line)}
@@ -50,6 +51,7 @@ nav a{min-height:50px;display:grid;place-items:center;align-content:center;gap:4
 </style>
 </head>
 <body data-stamp="%STAMP%">
+<div id="pull" role="status" aria-live="polite"></div>
 <header><h1>My front page</h1><p id="when">Updated %CLOCK%</p></header>
 <main>
 %SECTIONS%
@@ -67,8 +69,14 @@ document.querySelectorAll('main img').forEach(i=>{if(i.complete&&!i.naturalWidth
 const ago=(t,ar)=>{const m=Math.max(1,Math.round((Date.now()/1000-t)/60)),f=new Intl.RelativeTimeFormat(ar?'ar-LB-u-nu-latn':'en-GB',{style:ar?'long':'short',numeric:'always'});return m<60?f.format(-m,'minute'):m<1440?f.format(-Math.round(m/60),'hour'):f.format(-Math.round(m/1440),'day')};
 const times=()=>{document.querySelectorAll('time').forEach(t=>t.textContent=ago(+t.dataset.t,t.closest('[lang=ar]')));const w=document.getElementById('when'),late=Date.now()/1000-stamp>10800;w.textContent=(late?'Not refreshed since ':'Updated ')+ago(stamp);w.classList.toggle('late',late)};
 times();setInterval(times,60000);
-const fresh=async()=>{if(document.hidden||Date.now()-born<60000||main.querySelector('[aria-expanded=true]'))return;try{const v=+await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text();if(v>stamp)location.reload()}catch{}};
-document.addEventListener('visibilitychange',fresh);setInterval(fresh,300000);
+const latest=async()=>+await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text();
+const fresh=async()=>{if(document.hidden||Date.now()-born<60000||main.querySelector('[aria-expanded=true],details[open]')||scrollY>200)return;try{if(await latest()>stamp)location.reload()}catch{}};
+const pull=document.getElementById('pull');let y0=null,d=0,t0;
+const say=(t,ms)=>{pull.textContent=t;pull.classList.add('on');clearTimeout(t0);if(ms)t0=setTimeout(()=>pull.classList.remove('on'),ms)};
+addEventListener('touchstart',e=>{y0=scrollY<=0&&e.touches.length===1?e.touches[0].clientY:null;d=0},{passive:true});
+addEventListener('touchmove',e=>{if(y0===null)return;d=e.touches[0].clientY-y0;if(d>30&&scrollY<=0)say(d>90?'Let go to refresh':'Pull down to refresh');else pull.classList.remove('on')},{passive:true});
+addEventListener('touchend',async()=>{if(y0===null)return;y0=null;if(d<=90||scrollY>0){pull.classList.remove('on');return}say('Checking for news');try{if(await latest()>stamp)location.reload();else say('You have the latest, from '+ago(stamp),2500)}catch{say('No connection. Try again.',2500)}});
+document.addEventListener('visibilitychange',fresh);setInterval(fresh,60000);
 const L=[...document.querySelectorAll('nav a')],T=L.map(a=>document.querySelector(a.getAttribute('href')));
 const mark=()=>{let n=0;T.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.35)n=i});if(scrollY>0&&innerHeight+scrollY>=document.body.scrollHeight-4)n=T.length-1;L.forEach((a,i)=>i===n?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};
 addEventListener('scroll',mark,{passive:true});mark();}
