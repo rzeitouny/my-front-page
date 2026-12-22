@@ -470,6 +470,10 @@ def logo(items):
                 rel = a.get("rel", "").lower()
                 if "icon" in rel and "mask" not in rel and a.get("href"):
                     urls.append((("apple" in rel), web(a["href"], home)))
+                if rel == "manifest" and a.get("href"):
+                    m = web(a["href"], home)
+                    icons = [i for i in json.loads(fetch(m, 200_000, 10)).get("icons", []) if "monochrome" not in i.get("purpose", "")]
+                    urls += [(True, web(i.get("src"), m)) for i in icons if int((re.findall(r"\d+", i.get("sizes", "")) or [0])[0]) >= 96][:2]
     except Exception as e:
         print("   logo", home, type(e).__name__, e)
     urls = [u for _, u in sorted(urls, key=lambda x: -x[0]) if u][:6] + [home + "apple-touch-icon.png"]
@@ -519,7 +523,7 @@ def main():
         status.append({"sec": sec["id"], "src": src["name"] + (" (Telegram)" if src.get("channel") else ""), "ok": ok_at, "err": err, "n": len(items)})
         print(("ok  " if not err else "FAIL"), key, len(items), err)
     # Logos hardly ever change, so each one is looked up once a week.
-    logos, want = old.get("icons", {}), {}
+    logos, want = old.get("icons2", {}), {}
     for (sec, src), (items, *_) in zip(jobs, results):
         if src.get("logo"):
             logos[src["name"]] = {"url": src["logo"], "at": NOW, "w": 180}
@@ -532,11 +536,11 @@ def main():
             print("logo", name, w, u)
             if u or name not in logos:
                 logos[name] = {"url": u, "at": NOW if w >= 78 else NOW - 6 * 86400, "w": w}
-    shown = {k: v["url"] for k, v in logos.items() if v["w"] >= 48}
+    shown = {k: v["url"] for k, v in logos.items() if v["w"] >= 32}
     for name, u in AVATARS.items():  # the channel's picture, when the site offers nothing sharp
         if logos.get(name, {}).get("w", 0) < 78:
             shown[name] = u
-    state["icons"] = logos
+    state["icons2"] = logos
     taken, data = [], []
     # Lebanon and Israel choose first, so World does not use up their stories.
     order = sorted(conf["sections"], key=lambda s: ["israel", "lebanon", "uk", "us", "arab", "world"].index(s["id"]) if s["id"] in ("israel", "lebanon", "uk", "us", "arab", "world") else 9)
