@@ -5,7 +5,7 @@
    "title": "World",
    "tab": "World",
    "lang": "en",
-   "max": 6,
+   "max": 5,
    "sources": [
     {
      "name": "BBC",
@@ -59,6 +59,47 @@
    ],
    "exclude": "\\b(US|U\\.S\\.|USA|UK|U\\.K\\.|EU-US|United States|United Kingdom|America|American|Americans|Britain|British|Briton|Britons|England|English|Scotland|Scottish|Wales|Welsh|Northern Ireland|London|Washington|White House|Pentagon|Congress|Trump|Trump's|Vance|Rubio|Mar-a-Lago|New York|California|Texas|Florida|FBI|CIA|Burnham|Downing Street|Starmer|Lebanon|Lebanese|Beirut|Hezbollah|Aoun|Israel|Israeli|Israelis|Israel's|Netanyahu|Eisenkot|IDF|Knesset|Tel Aviv|Jerusalem|Gaza|Gazan|Gazans|West Bank|Hamas|Palestinian|Palestinians)(?!\\w)",
    "exclude_link": "/(us-news|uk-news|us-canada|us_and_canada|usa|uk|americas/us|israel[^/]*|lebanon)/"
+  },
+  {
+   "id": "arab",
+   "title": "العالم العربي",
+   "tab": "",
+   "color": "world",
+   "lang": "ar",
+   "max": 4,
+   "exclude": "لبنان|لبناني|بيروت|حزب الله|اليونيفيل|يونيفيل|جوزيف عون|نواف سلام|نبيه بري|بعبدا|إسرائيل|اسرائيل|الإسرائيلي|نتنياهو|آيزنكوت|أيزنكوت|غزة|حماس|الضفة|فلسطين|أميرك|أمريك|واشنطن|ترامب|ترمب|البيت الأبيض|البنتاغون|بريطاني|لندن|برنهام",
+   "exclude_link": "/(lebanon|sports?|culture|لبنان)/",
+   "sources": [
+    {
+     "name": "العربية",
+     "feeds": [
+      "https://www.alarabiya.net/feed/rss2/ar/arab-and-world.xml"
+     ],
+     "must": "سعودي|الرياض|سوري|دمشق|مصر|القاهرة|عراق|بغداد|يمن|صنعاء|الحوثي|عدن|ليبي|حفتر|سودان|الخرطوم|الدعم السريع|أردن|عمّان|إمارات|أبوظبي|دبي|قطر|الدوحة|كويت|بحرين|عُمان|مسقط|تونس|جزائر|مغرب|الرباط|موريتاني|صومال|الخليج|الجامعة العربية|عربي"
+    },
+    {
+     "name": "الشرق الأوسط",
+     "feeds": [
+      "https://aawsat.com/feed"
+     ],
+     "must": "سعودي|الرياض|سوري|دمشق|مصر|القاهرة|عراق|بغداد|يمن|صنعاء|الحوثي|عدن|ليبي|حفتر|سودان|الخرطوم|الدعم السريع|أردن|عمّان|إمارات|أبوظبي|دبي|قطر|الدوحة|كويت|بحرين|عُمان|مسقط|تونس|جزائر|مغرب|الرباط|موريتاني|صومال|الخليج|الجامعة العربية|عربي"
+    },
+    {
+     "name": "سكاي نيوز عربية",
+     "feeds": [
+      "https://www.skynewsarabia.com/rss/middle-east.xml"
+     ],
+     "must": "سعودي|الرياض|سوري|دمشق|مصر|القاهرة|عراق|بغداد|يمن|صنعاء|الحوثي|عدن|ليبي|حفتر|سودان|الخرطوم|الدعم السريع|أردن|عمّان|إمارات|أبوظبي|دبي|قطر|الدوحة|كويت|بحرين|عُمان|مسقط|تونس|جزائر|مغرب|الرباط|موريتاني|صومال|الخليج|الجامعة العربية|عربي"
+    },
+    {
+     "name": "الجزيرة",
+     "feeds": [
+      "https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9"
+     ],
+     "only": "/(news|politics|ebusiness)/",
+     "must": "سعودي|الرياض|سوري|دمشق|مصر|القاهرة|عراق|بغداد|يمن|صنعاء|الحوثي|عدن|ليبي|حفتر|سودان|الخرطوم|الدعم السريع|أردن|عمّان|إمارات|أبوظبي|دبي|قطر|الدوحة|كويت|بحرين|عُمان|مسقط|تونس|جزائر|مغرب|الرباط|موريتاني|صومال|الخليج|الجامعة العربية|عربي"
+    }
+   ]
   },
   {
    "id": "us",
@@ -211,6 +252,20 @@
      ],
      "only": "/ar/",
      "titles_from_page": 14
+    },
+    {
+     "name": "العربية",
+     "feeds": [
+      "https://www.alarabiya.net/feed/rss2/ar/arab-and-world.xml"
+     ],
+     "must": "لبنان|لبناني|بيروت|حزب الله|اليونيفيل|يونيفيل|جوزيف عون|نواف سلام|نبيه بري|بعبدا"
+    },
+    {
+     "name": "الشرق الأوسط",
+     "feeds": [
+      "https://aawsat.com/feed"
+     ],
+     "must": "لبنان|لبناني|بيروت|حزب الله|اليونيفيل|يونيفيل|جوزيف عون|نواف سلام|نبيه بري|بعبدا"
     }
    ],
    "latest": {

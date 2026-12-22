@@ -20,7 +20,7 @@ SKIP_URL = re.compile(r"/(sports?|football|soccer|cricket|tennis|entertainment|c
 SKIP_EN = re.compile(r"\b(horoscope|quiz|crossword|wordle|recipe|red carpet|box office|premier league|world cup|nfl|nba|celebrity|reality tv|love island|strictly|bake off|transfer news|gift guide|best deals|full transcript|in pictures|the papers|photos? of the|week in pictures|lottery|evening news$|your pictures)\b", re.I)
 SKIP_AR = re.compile(r"(أبراج|الأبراج|برجك|فنان|الفنانة|مسلسل|ملكة جمال|كأس العالم|الدوري|مباراة|كرة القدم|كرة السلة|وصفة|إطلالة|حالة الطقس|الطقس|بث مباشر|مقدمة النشرة|مقدمات نشرات|أسعار المحروقات|تدابير سير|حركة المرور|لوتو|يانصيب|عناوين الصحف|أسرار الصحف)")
 WEIGHTY = re.compile(r"\b(war|ceasefire|truce|strikes?|missiles?|nuclear|sanctions?|election|parliament|congress|senate|supreme court|president|prime minister|government|budget|economy|inflation|interest rates?|bank of england|nhs|killed|dead|deaths|invasion|treaty|summit|protests?|resigns?|indicted|charged|verdict|ruling|emergency|earthquake|hurricane|flood|attack|troops|army|police|court|bill|tax|energy|strike)\b", re.I)
-WEIGHTY_AR = re.compile(r"(رئيس|الرئيس|حكومة|الحكومة|مجلس النواب|مجلس الوزراء|الجيش|غارة|غارات|إسرائيل|حزب الله|اليونيفيل|وقف إطلاق النار|انسحاب|المرفأ|القرار الاتهامي|القضاء|المجلس العدلي|موازنة|مصرف لبنان|المصارف|الودائع|انتخابات|صندوق النقد|سلاح|قتيل|شهيد|جرحى|توقيف|عقوبات|الجنوب)")
+WEIGHTY_AR = re.compile(r"(الحوثي|البرلمان|وزير|محكمة|هدنة|نفط|انفجار|زلزال|مقتل|قصف|اتفاق|قمة|رئيس|الرئيس|حكومة|الحكومة|مجلس النواب|مجلس الوزراء|الجيش|غارة|غارات|إسرائيل|حزب الله|اليونيفيل|وقف إطلاق النار|انسحاب|المرفأ|القرار الاتهامي|القضاء|المجلس العدلي|موازنة|مصرف لبنان|المصارف|الودائع|انتخابات|صندوق النقد|سلاح|قتيل|شهيد|جرحى|توقيف|عقوبات|الجنوب)")
 EXCL = re.compile(r"^\W*(exclusive|خاص|حصري)\b|\bexclusive:|معلومات ?[\"“«]?(mtv|النهار|lbci|الجديد)|\bخاص (موقع )?[\"“«]?(mtv|النهار|lbci|الجديد|الأخبار|نداء الوطن)", re.I)
 OPINION = re.compile(r"/(opinions?|commentisfree|voices|columnists?|رأي|آراء|كتاب-النهار)(/|$)", re.I)
 STOP = set("the a an of to in on for and or as at by with from is are was were be been has have had it its his her their he she they after before over into amid says say said will would could may new more than up out about who what why how not no but against us uk".split())
@@ -396,7 +396,7 @@ def main():
     state["logos"] = logos
     taken, data = [], []
     # Lebanon and Israel choose first, so World does not use up their stories.
-    order = sorted(conf["sections"], key=lambda s: ["israel", "lebanon", "uk", "us", "world"].index(s["id"]) if s["id"] in ("israel", "lebanon", "uk", "us", "world") else 9)
+    order = sorted(conf["sections"], key=lambda s: ["israel", "lebanon", "uk", "us", "arab", "world"].index(s["id"]) if s["id"] in ("israel", "lebanon", "uk", "us", "arab", "world") else 9)
     chosen = {s["id"]: pick(s, pools.get(s["id"], []), taken) for s in order}
     everything = [c for v in chosen.values() for c in v]
     if len(everything) < 5:

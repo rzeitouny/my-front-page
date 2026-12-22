@@ -52,9 +52,10 @@ def render(data, status, now, shorten, logos):
         note = f'<span>{e(sec["note"])}</span>' if sec.get("note") else ""
         body = "\n".join(item(s, f"{k}{n}", n == 0, ar, logos, shorten) for n, s in enumerate(sec["stories"]))
         body = f"<ul>\n{body}\n</ul>" if body else f'<p class="none">{"لا أخبار جديدة حالياً." if ar else "Nothing new here right now."}</p>'
-        secs.append(f'<section id="{k}"{" lang=ar dir=rtl" if ar else ""} style="--c:var(--{k})"><h2>{e(sec["title"])}{note}</h2>{running(sec, logos)}{body}</section>')
-        nav.append(f'<a href="#{k}" style="--c:var(--{k})"{" lang=ar" if ar else ""}><i></i>{e(sec["tab"])}</a>')
-    titles = {s["id"]: s["tab"] for s in data}
+        secs.append(f'<section id="{k}"{" lang=ar dir=rtl" if ar else ""} style="--c:var(--{sec.get("color", k)})"><h2>{e(sec["title"])}{note}</h2>{running(sec, logos)}{body}</section>')
+        if sec["tab"]:
+            nav.append(f'<a href="#{k}" style="--c:var(--{k})"{" lang=ar" if ar else ""}><i></i>{e(sec["tab"])}</a>')
+    titles = {s["id"]: s["tab"] or s["title"] for s in data}
     rows = "".join(f'<li><bdi>{e(s["src"])}</bdi> ({e(titles[s["sec"]])}): ' + ("working" if not s["err"] else (f'not answering, last read {clock(s["ok"])}' if s["ok"] else "not answering")) + "</li>" for s in status)
     out = (Path(__file__).parent / "template.html").read_text("utf-8")
     for a, b in (("%SECTIONS%", "\n".join(secs)), ("%NAV%", "".join(nav)), ("%SOURCES%", rows), ("%STAMP%", str(int(now))), ("%CLOCK%", clock(now))):
