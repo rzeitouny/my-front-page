@@ -70,12 +70,14 @@ const ago=(t,ar)=>{const m=Math.max(1,Math.round((Date.now()/1000-t)/60)),f=new 
 const times=()=>{document.querySelectorAll('time').forEach(t=>t.textContent=ago(+t.dataset.t,t.closest('[lang=ar]')));const w=document.getElementById('when'),late=Date.now()/1000-stamp>10800;w.textContent=(late?'Not refreshed since ':'Updated ')+ago(stamp);w.classList.toggle('late',late)};
 times();setInterval(times,60000);
 const latest=async()=>+await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text();
-const fresh=async()=>{if(document.hidden||Date.now()-born<60000||main.querySelector('[aria-expanded=true],details[open]')||scrollY>200)return;try{if(await latest()>stamp)location.reload()}catch{}};
+const fresh=async()=>{if(document.hidden||Date.now()-born<20000||main.querySelector('[aria-expanded=true],details[open]')||scrollY>200)return;try{if(await latest()>stamp)location.reload()}catch{}};
 const pull=document.getElementById('pull');let y0=null,d=0,t0;
 const say=(t,ms)=>{pull.textContent=t;pull.classList.add('on');clearTimeout(t0);if(ms)t0=setTimeout(()=>pull.classList.remove('on'),ms)};
 addEventListener('touchstart',e=>{y0=scrollY<=0&&e.touches.length===1?e.touches[0].clientY:null;d=0},{passive:true});
 addEventListener('touchmove',e=>{if(y0===null)return;d=e.touches[0].clientY-y0;if(d>30&&scrollY<=0)say(d>90?'Let go to refresh':'Pull down to refresh');else pull.classList.remove('on')},{passive:true});
 addEventListener('touchend',async()=>{if(y0===null)return;y0=null;if(d<=90||scrollY>0){pull.classList.remove('on');return}say('Checking for news');try{if(await latest()>stamp)location.reload();else say('You have the latest, from '+ago(stamp),2500)}catch{say('No connection. Try again.',2500)}});
+// On opening, make sure the phone is not showing an older saved copy.
+(async()=>{try{const v=await latest();if(v>stamp&&sessionStorage.getItem('v')!=v){sessionStorage.setItem('v',v);location.reload()}}catch{}})();
 document.addEventListener('visibilitychange',fresh);setInterval(fresh,60000);
 const L=[...document.querySelectorAll('nav a')],T=L.map(a=>document.querySelector(a.getAttribute('href')));
 const mark=()=>{let n=0;T.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.35)n=i});if(scrollY>0&&innerHeight+scrollY>=document.body.scrollHeight-4)n=T.length-1;L.forEach((a,i)=>i===n?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};
