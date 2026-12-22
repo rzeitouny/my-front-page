@@ -18,7 +18,7 @@ UA = "Mozilla/5.0 (compatible; my-front-page/1.0; personal news reader; +https:/
 # Left out: sport, celebrity, lifestyle, quizzes, live TV and routine notices.
 SKIP_URL = re.compile(r"/(sports?|football|soccer|cricket|tennis|entertainment|celebrit\w*|lifestyle|life-?style|style|fashion|beauty|food|recipes?|travel|horoscopes?|games?|puzzles?|tv-and-radio|tv-radio|music|film|movies?|culture|archaeology|arts?|obituar\w*|podcasts?|audio|gallery|galleries|picture-show|weather|shopping|deals|variety|odd-news)(/|$)", re.I)
 SKIP_EN = re.compile(r"\b(horoscope|quiz|crossword|wordle|recipe|red carpet|box office|premier league|world cup|nfl|nba|celebrity|reality tv|love island|strictly|bake off|transfer news|gift guide|best deals|full transcript|in pictures|the papers|photos? of the|week in pictures|lottery|evening news$|your pictures)\b", re.I)
-SKIP_AR = re.compile(r"(أبراج|الأبراج|برجك|فنان|الفنانة|مسلسل|ملكة جمال|كأس العالم|الدوري|مباراة|كرة القدم|كرة السلة|وصفة|إطلالة|حالة الطقس|الطقس|بث مباشر|مقدمة النشرة|مقدمات نشرات|أسعار المحروقات|تدابير سير|حركة المرور|لوتو|يانصيب|عناوين الصحف|أسرار الصحف)")
+SKIP_AR = re.compile(r"(أبراج|الأبراج|برجك|فنان|الفنانة|مسلسل|ملكة جمال|كأس العالم|الدوري|مباراة|كرة القدم|كرة السلة|وصفة|إطلالة|حالة الطقس|الطقس|بث مباشر|مواكبة مباشرة|نشرة الأخبار|نشرة الاخبار|النشرة المسائية|مقدمة النشرة|مقدمات نشرات|أسعار المحروقات|تدابير سير|حركة المرور|لوتو|يانصيب|عناوين الصحف|أسرار الصحف)")
 WEIGHTY = re.compile(r"\b(war|ceasefire|truce|strikes?|missiles?|nuclear|sanctions?|election|parliament|congress|senate|supreme court|president|prime minister|government|budget|economy|inflation|interest rates?|bank of england|nhs|killed|dead|deaths|invasion|treaty|summit|protests?|resigns?|indicted|charged|verdict|ruling|emergency|earthquake|hurricane|flood|attack|troops|army|police|court|bill|tax|energy|strike)\b", re.I)
 WEIGHTY_AR = re.compile(r"(الحوثي|البرلمان|وزير|محكمة|هدنة|نفط|انفجار|زلزال|مقتل|قصف|اتفاق|قمة|رئيس|الرئيس|حكومة|الحكومة|مجلس النواب|مجلس الوزراء|الجيش|غارة|غارات|إسرائيل|حزب الله|اليونيفيل|وقف إطلاق النار|انسحاب|المرفأ|القرار الاتهامي|القضاء|المجلس العدلي|موازنة|مصرف لبنان|المصارف|الودائع|انتخابات|صندوق النقد|سلاح|قتيل|شهيد|جرحى|توقيف|عقوبات|الجنوب)")
 EXCL = re.compile(r"^\W*(exclusive|خاص|حصري)\b|\bexclusive:|معلومات ?[\"“«]?(mtv|النهار|lbci|الجديد)|\bخاص (موقع )?[\"“«]?(mtv|النهار|lbci|الجديد|الأخبار|نداء الوطن)", re.I)
@@ -166,6 +166,45 @@ def read_feed(url, depth=0):
     return items
 
 
+AVATARS = {}
+
+
+def read_channel(url, name, prev):
+    """Reads the public web page of a Telegram channel, and keeps what it said earlier today."""
+    items, page = {i["link"]: i for i in prev if i["time"] and NOW - i["time"] < 14 * 3600}, url
+    for _ in range(3):
+        doc = fetch(page).decode("utf-8", "replace")
+        m = re.search(r'tgme_page_photo_image[^>]*>\s*<img src="(https://[^"]+)"', doc)
+        if m:
+            AVATARS[name] = m[1]
+        ids = []
+        for block in doc.split('<div class="tgme_widget_message_wrap')[1:]:
+            post = re.search(r'data-post="([^"]+)/(\d+)"', block)
+            text = re.search(r'<div class="tgme_widget_message_text[^>]*>(.*?)</div>', block, re.S)
+            stamp = re.findall(r'<time[^>]*datetime="([^"]+)"', block)
+            if not post:
+                continue
+            ids.append(int(post[2]))
+            if not text or not stamp:
+                continue
+            links = [html.unescape(u) for u in re.findall(r'href="(https?://[^"]+)"', text[1])]
+            links = [u for u in links if not re.match(r"https?://(t\.me|telegram\.me|chat\.whatsapp|whatsapp)", u)]
+            best = next((u for u in links if "x.com/" not in u and "twitter.com/" not in u), links[0] if links else f"https://t.me/{post[1]}/{post[2]}")
+            t = re.sub(r"<a\b.*?</a>", " ", text[1], flags=re.S)
+            t = clean(re.split(r"<br\s*/?>\s*<br", re.sub(r"<i class=.emoji.*?</i>", " ", t, flags=re.S))[0])
+            t = re.sub(r"https?://\S+|[\U0001F000-\U0001FAFF\u2600-\u27bf\ufe0f]|\bvia\b|(January|February|March|April|May|June|July|August|September|October|November|December) \d+, \d{4}", " ", t)
+            t = re.sub(r"\s+", " ", t).strip(" |-_:")
+            if t.count('"') == 1:
+                t = t.strip('"').strip()
+            t = t if len(t) <= 150 else t[:150].rsplit(" ", 1)[0] + "…"
+            if t:
+                items[best] = {"title": t, "link": best, "desc": "", "img": "", "time": when(stamp[-1])}
+        if not ids or min(ids) < 2:
+            break
+        page = f"{url}?before={min(ids)}"
+    return sorted(items.values(), key=lambda i: -(i["time"] or 0))
+
+
 def collect(sec, src, prev=()):
     err = "no stories found"
     for url in src["feeds"]:
@@ -173,7 +212,7 @@ def collect(sec, src, prev=()):
             if not allowed(url):
                 err = "the site asks programs not to read this address"
                 continue
-            got = read_feed(url)
+            got = read_channel(url, src["name"], prev) if src.get("channel") else read_feed(url)
         except Exception as e:
             err = f"{type(e).__name__}: {e}"
             continue
@@ -196,9 +235,9 @@ def collect(sec, src, prev=()):
                 continue
             if sec["lang"] == "ar" and not re.search(r"[\u0600-\u06ff]{3}", it["title"]):
                 continue
-            it.update(src=src["name"], sec=sec["id"], pos=len(out), tag=src.get("tag", ""), anchor=bool(src.get("anchor")), max_age=src.get("max_age_hours"))
+            it.update(src=src["name"], sec=sec["id"], pos=len(out), tag=src.get("tag", ""), channel=bool(src.get("channel")), anchor=bool(src.get("anchor")), max_age=src.get("max_age_hours"))
             out.append(it)
-            if len(out) >= 60:
+            if len(out) >= (250 if src.get("channel") else 60):
                 break
         if out:
             return out, ""
@@ -228,7 +267,7 @@ def same(a, b):
 
 def pick(sec, items, taken):
     """Groups repeats, ranks the groups, then takes a different story per outlet."""
-    items = [i for i in items if useful(i, sec)]
+    items = [i for i in items if useful(i, sec) and not i.get("channel")]  # channels only feed the running list
     for i in items:
         i["w"] = words(i["title"])
     groups = []
@@ -365,6 +404,10 @@ def logo(items):
     return ""
 
 
+def key_of(sec, src):
+    return f'{sec["id"]}/{src["name"]}' + (" channel" if src.get("channel") else "")
+
+
 def main():
     conf = json.loads((ROOT / "sources.json").read_text("utf-8"))
     try:  # what the page showed last time, so a site that is down keeps its stories
@@ -373,26 +416,29 @@ def main():
         old = {}
     jobs = [(s, x) for s in conf["sections"] for x in s["sources"]]
     with cf.ThreadPoolExecutor(12) as ex:
-        results = list(ex.map(lambda j: collect(*j, old.get("sources", {}).get(f'{j[0]["id"]}/{j[1]["name"]}', {}).get("items", [])), jobs))
+        results = list(ex.map(lambda j: collect(*j, old.get("sources", {}).get(key_of(*j), {}).get("items", [])), jobs))
     status, pools, state = [], {}, {"sources": {}}
     for (sec, src), (items, err) in zip(jobs, results):
-        key = f'{sec["id"]}/{src["name"]}'
+        key = key_of(sec, src)
         prev = old.get("sources", {}).get(key, {})
         ok_at = NOW if items else prev.get("ok", 0)
         if not items:
             items = prev.get("items", [])
-        slim = [{k: i.get(k) for k in ("title", "link", "desc", "img", "time", "src", "sec", "pos", "tag", "anchor", "max_age")} for i in items[:25]]
+        slim = [{k: i.get(k) for k in ("title", "link", "desc", "img", "time", "src", "sec", "pos", "tag", "anchor", "max_age", "channel")} for i in items[: 250 if src.get("channel") else 25]]
         for i in slim:
             i["desc"] = shorten(i["desc"] or "", i["title"], 600)
         state["sources"][key] = {"ok": ok_at, "items": slim}
         pools.setdefault(sec["id"], []).extend(items)
-        status.append({"sec": sec["id"], "src": src["name"], "ok": ok_at, "err": err, "n": len(items)})
+        status.append({"sec": sec["id"], "src": src["name"] + (" (Telegram)" if src.get("channel") else ""), "ok": ok_at, "err": err, "n": len(items)})
         print(("ok  " if not err else "FAIL"), key, len(items), err)
     # Logos hardly ever change, so each one is looked up once a week.
     logos, want = old.get("logos", {}), {}
     for (sec, src), (items, _) in zip(jobs, results):
         if src.get("logo"):
             logos[src["name"]] = {"url": src["logo"], "at": NOW}
+        elif src.get("channel"):
+            if src["name"] in AVATARS and not any(x["name"] == src["name"] and not x.get("channel") for x in sec["sources"]):
+                logos[src["name"]] = {"url": AVATARS[src["name"]], "at": 0}
         elif items and NOW - logos.get(src["name"], {}).get("at", 0) > 7 * 86400:
             want.setdefault(src["name"], items)
     with cf.ThreadPoolExecutor(8) as ex:

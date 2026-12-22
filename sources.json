@@ -232,13 +232,6 @@
      "only": "/news/"
     },
     {
-     "name": "LBCI",
-     "feeds": [
-      "https://www.lbcgroup.tv/newssitemap.xml"
-     ],
-     "only": "/news/(lebanon|news-reports|latest-news|breaking-news|lebanon-security|lebanon-economy|exclusive)[a-z-]*/.*ar$"
-    },
-    {
      "name": "النهار",
      "feeds": [
       "https://www.annahar.com/sitemap/sitemap-news.xml"
@@ -277,25 +270,12 @@
      ]
     },
     {
-     "name": "ليبانون ديبايت",
-     "feeds": [
-      "https://www.lebanondebate.com/sitemap_index.xml"
-     ]
-    },
-    {
      "name": "الوكالة الوطنية",
      "feeds": [
       "https://nna-leb.gov.lb/sitemap.xml"
      ],
      "only": "/ar/",
      "titles_from_page": 14
-    },
-    {
-     "name": "العربية",
-     "feeds": [
-      "https://www.alarabiya.net/feed/rss2/ar/arab-and-world.xml"
-     ],
-     "must": "لبنان|لبناني|بيروت|حزب الله|اليونيفيل|يونيفيل|جوزيف عون|نواف سلام|نبيه بري|بعبدا"
     },
     {
      "name": "الشرق الأوسط",
@@ -319,15 +299,58 @@
       "https://www.elnashra.com/feed",
       "https://www.elnashra.com/sitemap.xml"
      ]
+    },
+    {
+     "name": "ليبانون ديبايت",
+     "feeds": [
+      "https://t.me/s/lebanondebate"
+     ],
+     "channel": true
+    },
+    {
+     "name": "MTV",
+     "feeds": [
+      "https://t.me/s/mtvlebanonews"
+     ],
+     "channel": true
+    },
+    {
+     "name": "LBCI",
+     "feeds": [
+      "https://t.me/s/LBCI_NEWS"
+     ],
+     "channel": true
+    },
+    {
+     "name": "الجديد",
+     "feeds": [
+      "https://t.me/s/aljadeed_news"
+     ],
+     "channel": true
+    },
+    {
+     "name": "لبنان 24",
+     "feeds": [
+      "https://t.me/s/lebanon_24"
+     ],
+     "channel": true
+    },
+    {
+     "name": "العربية",
+     "feeds": [
+      "https://t.me/s/alarabiya"
+     ],
+     "channel": true,
+     "must": "لبنان|لبناني|بيروت|حزب الله|اليونيفيل|يونيفيل|جوزيف عون|نواف سلام|نبيه بري|بعبدا"
     }
    ],
    "latest": {
     "title": "آخر الأخبار",
     "more": "المزيد",
-    "show": 4,
-    "max": 14,
-    "hours": 10,
-    "per_source": 4
+    "show": 6,
+    "max": 30,
+    "hours": 12,
+    "per_source": 8
    },
    "foreign": "إيران|طهران|هرمز|أوكراني|كييف|روسي|موسكو|بوتين|سوري|دمشق|غزة|حماس|تل أبيب|نتنياهو|آيزنكوت|أيزنكوت|ترامب|ترمب|أميرك|واشنطن|العراق|بغداد|اليمن|الحوثي|السعودي|مصر|ليبيا|السودان|تركيا|إردوغان|أردوغان|الصين|كوريا|فنزويلا|كوبا|البيرو|بريطاني|لندن|ألماني|إسباني|الهند|باكستان|تايوان|اليابان",
    "home": "لبنان|لبناني|بيروت|عون|سلام|بري|حزب الله|الحزب|الجنوب|جنوب|البقاع|طرابلس|صيدا|صور|بعبدا|السراي|المرفأ|اليونيفيل|جعجع|باسيل|جنبلاط|الجميّل|قاسم|النبطية|الضاحية|عكار|كسروان|المتن"
