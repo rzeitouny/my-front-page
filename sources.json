@@ -57,7 +57,7 @@
      ]
     }
    ],
-   "exclude": "\\b(US|U\\.S\\.|USA|UK|U\\.K\\.|EU-US|United States|United Kingdom|America|American|Americans|Britain|British|Briton|Britons|England|English|Scotland|Scottish|Wales|Welsh|Northern Ireland|London|Washington|White House|Pentagon|Congress|Trump|Trump's|Vance|Rubio|Mar-a-Lago|New York|California|Texas|Florida|FBI|CIA|Burnham|Downing Street|Starmer|Lebanon|Lebanese|Beirut|Hezbollah|Aoun|Israel|Israeli|Israelis|Israel's|Netanyahu|Eisenkot|IDF|Knesset|Tel Aviv|Jerusalem|Gaza|Gazan|Gazans|West Bank|Hamas|Palestinian|Palestinians)\\b",
+   "exclude": "\\b(US|U\\.S\\.|USA|UK|U\\.K\\.|EU-US|United States|United Kingdom|America|American|Americans|Britain|British|Briton|Britons|England|English|Scotland|Scottish|Wales|Welsh|Northern Ireland|London|Washington|White House|Pentagon|Congress|Trump|Trump's|Vance|Rubio|Mar-a-Lago|New York|California|Texas|Florida|FBI|CIA|Burnham|Downing Street|Starmer|Lebanon|Lebanese|Beirut|Hezbollah|Aoun|Israel|Israeli|Israelis|Israel's|Netanyahu|Eisenkot|IDF|Knesset|Tel Aviv|Jerusalem|Gaza|Gazan|Gazans|West Bank|Hamas|Palestinian|Palestinians)(?!\\w)",
    "exclude_link": "/(us-news|uk-news|us-canada|us_and_canada|usa|uk|americas/us|israel[^/]*|lebanon)/"
   },
   {
