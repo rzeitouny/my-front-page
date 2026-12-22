@@ -347,6 +347,7 @@ def logo(items):
                     best = (rank, web(a["href"], home))
     except Exception as e:
         print("   logo", home, type(e).__name__, e)
+        return home + "favicon.ico"  # the phone tries this one and shows the name if it is missing
     if best[1]:
         return best[1]
     for name in ("apple-touch-icon.png", "favicon.ico"):
