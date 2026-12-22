@@ -46,18 +46,20 @@ def item(s, key, first, ar, logos, shorten):
 
 
 def render(data, status, now, shorten, logos):
-    secs, nav = [], []
+    secs, nav = {}, []
     for sec in data:
         ar, k = sec["lang"] == "ar", sec["id"]
         note = f'<span>{e(sec["note"])}</span>' if sec.get("note") else ""
         body = "\n".join(item(s, f"{k}{n}", n == 0, ar, logos, shorten) for n, s in enumerate(sec["stories"]))
         body = f"<ul>\n{body}\n</ul>" if body else f'<p class="none">{"لا أخبار جديدة حالياً." if ar else "Nothing new here right now."}</p>'
-        secs.append(f'<section id="{k}"{" lang=ar dir=rtl" if ar else ""} style="--c:var(--{sec.get("color", k)})"><h2>{e(sec["title"])}{note}</h2>{running(sec, logos)}{body}</section>')
+        secs[k] = (f'<section id="{k}"{" lang=ar dir=rtl" if ar else ""} style="--c:var(--{sec.get("color", k)})"><h2>{e(sec["title"])}{note}</h2>{running(sec, logos)}{body}</section>')
         if sec["tab"]:
             nav.append(f'<a href="#{k}" style="--c:var(--{k})"{" lang=ar" if ar else ""}><i></i>{e(sec["tab"])}</a>')
     titles = {s["id"]: s["tab"] or s["title"] for s in data}
     rows = "".join(f'<li><bdi>{e(s["src"])}</bdi> ({e(titles[s["sec"]])}): ' + ("working" if not s["err"] else (f'not answering, last read {clock(s["ok"])}' if s["ok"] else "not answering")) + "</li>" for s in status)
+    # On a wide screen each block is a column, so a section is never cut in two.
+    blocks = "\n".join('<div class="g">' + "\n".join(secs.pop(k) for k in g if k in secs) + "</div>" for g in (("world", "arab"), ("us", "uk"), tuple(s["id"] for s in data)))
     out = (Path(__file__).parent / "template.html").read_text("utf-8")
-    for a, b in (("%SECTIONS%", "\n".join(secs)), ("%NAV%", "".join(nav)), ("%SOURCES%", rows), ("%STAMP%", str(int(now))), ("%CLOCK%", clock(now))):
+    for a, b in (("%SECTIONS%", blocks), ("%NAV%", "".join(nav)), ("%SOURCES%", rows), ("%STAMP%", str(int(now))), ("%CLOCK%", clock(now))):
         out = out.replace(a, b)
     return out

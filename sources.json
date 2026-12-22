@@ -57,7 +57,7 @@
      ]
     }
    ],
-   "exclude": "\\b(US|U\\.S\\.|USA|UK|U\\.K\\.|EU-US|United States|United Kingdom|America|American|Americans|Britain|British|Briton|Britons|England|English|Scotland|Scottish|Wales|Welsh|Northern Ireland|London|Washington|White House|Pentagon|Congress|Trump|Trump's|Vance|Rubio|Mar-a-Lago|New York|California|Texas|Florida|FBI|CIA|Burnham|Downing Street|Starmer|Lebanon|Lebanese|Beirut|Hezbollah|Aoun|Israel|Israeli|Israelis|Israel's|Netanyahu|Eisenkot|IDF|Knesset|Tel Aviv|Jerusalem|Gaza|Gazan|Gazans|West Bank|Hamas|Palestinian|Palestinians)(?!\\w)",
+   "exclude": "\\b(Hegseth|Sen\\.|Senate|Senator|Democrats?|Republicans?|GOP|Biden|Harris|Obama|Epstein|Supreme Court|Prince William|Prince Harry|King Charles|US|U\\.S\\.|USA|UK|U\\.K\\.|EU-US|United States|United Kingdom|America|American|Americans|Britain|British|Briton|Britons|England|English|Scotland|Scottish|Wales|Welsh|Northern Ireland|London|Washington|White House|Pentagon|Congress|Trump|Trump's|Vance|Rubio|Mar-a-Lago|New York|California|Texas|Florida|FBI|CIA|Burnham|Downing Street|Starmer|Lebanon|Lebanese|Beirut|Hezbollah|Aoun|Israel|Israeli|Israelis|Israel's|Netanyahu|Eisenkot|IDF|Knesset|Tel Aviv|Jerusalem|Gaza|Gazan|Gazans|West Bank|Hamas|Palestinian|Palestinians)(?!\\w)",
    "exclude_link": "/(us-news|uk-news|us-canada|us_and_canada|usa|uk|americas/us|israel[^/]*|lebanon)/"
   },
   {
@@ -299,7 +299,9 @@
     "max": 14,
     "hours": 10,
     "per_source": 4
-   }
+   },
+   "foreign": "إيران|طهران|هرمز|أوكراني|كييف|روسي|موسكو|بوتين|سوري|دمشق|غزة|حماس|تل أبيب|نتنياهو|آيزنكوت|أيزنكوت|ترامب|ترمب|أميرك|واشنطن|العراق|بغداد|اليمن|الحوثي|السعودي|مصر|ليبيا|السودان|تركيا|إردوغان|أردوغان|الصين|كوريا|فنزويلا|كوبا|البيرو|بريطاني|لندن|ألماني|إسباني|الهند|باكستان|تايوان|اليابان",
+   "home": "لبنان|لبناني|بيروت|عون|سلام|بري|حزب الله|الحزب|الجنوب|جنوب|البقاع|طرابلس|صيدا|صور|بعبدا|السراي|المرفأ|اليونيفيل|جعجع|باسيل|جنبلاط|الجميّل|قاسم|النبطية|الضاحية|عكار|كسروان|المتن"
   },
   {
    "id": "israel",

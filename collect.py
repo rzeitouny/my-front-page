@@ -16,7 +16,7 @@ NOW = time.time()
 UA = "Mozilla/5.0 (compatible; my-front-page/1.0; personal news reader; +https://github.com/rzeitouny/my-front-page)"
 
 # Left out: sport, celebrity, lifestyle, quizzes, live TV and routine notices.
-SKIP_URL = re.compile(r"/(sports?|football|soccer|cricket|tennis|entertainment|celebrit\w*|lifestyle|life-?style|style|fashion|beauty|food|recipes?|travel|horoscopes?|games?|puzzles?|tv-and-radio|tv-radio|music|film|movies?|culture|arts?|obituar\w*|podcasts?|audio|gallery|galleries|picture-show|weather|shopping|deals|variety|odd-news)(/|$)", re.I)
+SKIP_URL = re.compile(r"/(sports?|football|soccer|cricket|tennis|entertainment|celebrit\w*|lifestyle|life-?style|style|fashion|beauty|food|recipes?|travel|horoscopes?|games?|puzzles?|tv-and-radio|tv-radio|music|film|movies?|culture|archaeology|arts?|obituar\w*|podcasts?|audio|gallery|galleries|picture-show|weather|shopping|deals|variety|odd-news)(/|$)", re.I)
 SKIP_EN = re.compile(r"\b(horoscope|quiz|crossword|wordle|recipe|red carpet|box office|premier league|world cup|nfl|nba|celebrity|reality tv|love island|strictly|bake off|transfer news|gift guide|best deals|full transcript|in pictures|the papers|photos? of the|week in pictures|lottery|evening news$|your pictures)\b", re.I)
 SKIP_AR = re.compile(r"(أبراج|الأبراج|برجك|فنان|الفنانة|مسلسل|ملكة جمال|كأس العالم|الدوري|مباراة|كرة القدم|كرة السلة|وصفة|إطلالة|حالة الطقس|الطقس|بث مباشر|مقدمة النشرة|مقدمات نشرات|أسعار المحروقات|تدابير سير|حركة المرور|لوتو|يانصيب|عناوين الصحف|أسرار الصحف)")
 WEIGHTY = re.compile(r"\b(war|ceasefire|truce|strikes?|missiles?|nuclear|sanctions?|election|parliament|congress|senate|supreme court|president|prime minister|government|budget|economy|inflation|interest rates?|bank of england|nhs|killed|dead|deaths|invasion|treaty|summit|protests?|resigns?|indicted|charged|verdict|ruling|emergency|earthquake|hurricane|flood|attack|troops|army|police|court|bill|tax|energy|strike)\b", re.I)
@@ -134,7 +134,7 @@ def read_feed(url, depth=0):
             t, x = local(c.tag), (c.text or "").strip()
             parent_image = "image" in c.tag and "sitemap" in c.tag
             if t == "title" and x and not it["title"] and not parent_image:
-                it["title"] = clean(x)
+                it["title"] = re.sub(r"^(بالفيديو|بالصور|فيديو)\s*[-:.]+\s*", "", clean(x))
             elif t == "link" and not it["link"]:
                 it["link"] = web(x or (c.get("href") if c.get("rel", "alternate") == "alternate" else ""), url)
             elif t == "loc" and parent_image:
@@ -208,6 +208,9 @@ def useful(it, sec):
         return False
     # World leaves out the countries that have a section of their own.
     if sec.get("exclude") and (re.search(sec["exclude"], t) or re.search(sec["exclude_link"], link)):
+        return False
+    # The Lebanese outlets also carry foreign news, which belongs elsewhere.
+    if sec.get("foreign") and re.search(sec["foreign"], t) and not re.search(sec["home"], t):
         return False
     if len(t) < 18 or re.search(r"/(video|videos|watch|live-tv)/", link):
         return False
@@ -404,6 +407,9 @@ def main():
         sys.exit("Almost nothing could be read, so the page was left as it was.")
     with cf.ThreadPoolExecutor(8) as ex:
         list(ex.map(fill, everything))
+    for v in chosen.values():  # the big story at the top of a section needs a photo
+        n = next((n for n, c in enumerate(v) if c["img"]), 0)
+        v.insert(0, v.pop(n)) if v else None
     for sec in conf["sections"]:
         data.append({**sec, "stories": chosen[sec["id"]], "news": latest(sec, pools.get(sec["id"], []), chosen[sec["id"]])})
     from page import render
@@ -413,6 +419,12 @@ def main():
     (OUT / "version.txt").write_text(str(int(NOW)))
     for f in (ROOT / "static").iterdir():
         (OUT / f.name).write_bytes(f.read_bytes())
+    for d in data:
+        print(f'\n== {d["id"]}')
+        for c in d["stories"]:
+            print("story", c["src"], "|", c["title"][:110], "|", "photo" if c["img"] else "no photo", "| also", *c["also"])
+        for c in d["news"]:
+            print("news", c["src"], "|", c["title"][:110])
     pics = sum(bool(c["img"]) for c in everything)
     print(f"\n{len(everything)} stories, {pics} with a photo")
 
