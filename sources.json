@@ -357,7 +357,8 @@
      "name": "Israel Hayom",
      "feeds": [
       "https://www.israelhayom.com/feed/"
-     ]
+     ],
+     "logo": "https://www.israelhayom.com/wp-content/uploads/2021/11/cropped-G_rTskDu_400x400-180x180.jpg"
     }
    ]
   }

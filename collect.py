@@ -90,16 +90,19 @@ def norm(s):
 STOP_N = {norm(w).strip() for w in STOP}
 
 
+ALIKE = {"mudslide": "landslide", "dead": "kill", "death": "kill", "die": "kill", "di": "kill", "killed": "kill"}
+
+
 def words(title):
     out = set()
     for w in norm(title).split():
-        if w in STOP_N or len(w) < 3:
+        if w in STOP_N or len(w) < 3 and not w.isdigit():
             continue
         if re.match(r"[\u0600-\u06ff]", w):
             w = re.sub(r"^(وال|بال|كال|فال|لل|ال)(?=.{3})", "", w)
         else:
             w = re.sub(r"(?<=.{3})(ing|ed|es|s)$", "", w)
-        out.add(w)
+        out.add(ALIKE.get(w, w))
     return out
 
 
@@ -220,7 +223,7 @@ def useful(it, sec):
 
 def same(a, b):
     n = len(a & b)
-    return n >= 3 and n / min(len(a), len(b)) >= 0.5 or n >= 2 and n / len(a | b) >= 0.45
+    return n >= 4 and n / min(len(a), len(b)) >= 0.4 or n >= 3 and n / min(len(a), len(b)) >= 0.5 or n >= 2 and n / len(a | b) >= 0.45
 
 
 def pick(sec, items, taken):
