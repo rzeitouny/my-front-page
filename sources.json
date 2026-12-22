@@ -1,0 +1,284 @@
+{
+ "sections": [
+  {
+   "id": "world",
+   "title": "World",
+   "tab": "World",
+   "lang": "en",
+   "max": 6,
+   "sources": [
+    {
+     "name": "BBC",
+     "feeds": [
+      "https://feeds.bbci.co.uk/news/world/rss.xml"
+     ]
+    },
+    {
+     "name": "Al Jazeera",
+     "feeds": [
+      "https://www.aljazeera.com/xml/rss/all.xml"
+     ],
+     "only": "/news/|/economy/"
+    },
+    {
+     "name": "CBS News",
+     "feeds": [
+      "https://www.cbsnews.com/latest/rss/world"
+     ]
+    },
+    {
+     "name": "The Guardian",
+     "feeds": [
+      "https://www.theguardian.com/world/rss"
+     ]
+    },
+    {
+     "name": "Sky News",
+     "feeds": [
+      "https://feeds.skynews.com/feeds/rss/world.xml"
+     ]
+    },
+    {
+     "name": "France 24",
+     "feeds": [
+      "https://www.france24.com/en/rss"
+     ]
+    },
+    {
+     "name": "Euronews",
+     "feeds": [
+      "https://www.euronews.com/rss?level=theme&name=news"
+     ]
+    },
+    {
+     "name": "NPR",
+     "feeds": [
+      "https://feeds.npr.org/1004/rss.xml"
+     ]
+    }
+   ],
+   "exclude": "\\b(US|U\\.S\\.|USA|UK|U\\.K\\.|EU-US|United States|United Kingdom|America|American|Americans|Britain|British|Briton|Britons|England|English|Scotland|Scottish|Wales|Welsh|Northern Ireland|London|Washington|White House|Pentagon|Congress|Trump|Trump's|Vance|Rubio|Mar-a-Lago|New York|California|Texas|Florida|FBI|CIA|Burnham|Downing Street|Starmer|Lebanon|Lebanese|Beirut|Hezbollah|Aoun|Israel|Israeli|Israelis|Israel's|Netanyahu|Eisenkot|IDF|Knesset|Tel Aviv|Jerusalem|Gaza|Gazan|Gazans|West Bank|Hamas|Palestinian|Palestinians)\\b",
+   "exclude_link": "/(us-news|uk-news|us-canada|us_and_canada|usa|uk|americas/us|israel[^/]*|lebanon)/"
+  },
+  {
+   "id": "us",
+   "title": "United States",
+   "tab": "US",
+   "lang": "en",
+   "max": 5,
+   "sources": [
+    {
+     "name": "NBC News",
+     "feeds": [
+      "https://feeds.nbcnews.com/nbcnews/public/news"
+     ]
+    },
+    {
+     "name": "CBS News",
+     "feeds": [
+      "https://www.cbsnews.com/latest/rss/us"
+     ]
+    },
+    {
+     "name": "NPR",
+     "feeds": [
+      "https://feeds.npr.org/1003/rss.xml"
+     ]
+    },
+    {
+     "name": "BBC",
+     "feeds": [
+      "https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml"
+     ]
+    },
+    {
+     "name": "The Guardian",
+     "feeds": [
+      "https://www.theguardian.com/us-news/rss"
+     ]
+    },
+    {
+     "name": "ABC News",
+     "feeds": [
+      "https://abcnews.go.com/abcnews/usheadlines"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "uk",
+   "title": "United Kingdom",
+   "tab": "UK",
+   "lang": "en",
+   "max": 5,
+   "sources": [
+    {
+     "name": "BBC",
+     "feeds": [
+      "https://feeds.bbci.co.uk/news/uk/rss.xml"
+     ]
+    },
+    {
+     "name": "Sky News",
+     "feeds": [
+      "https://feeds.skynews.com/feeds/rss/uk.xml"
+     ]
+    },
+    {
+     "name": "The Guardian",
+     "feeds": [
+      "https://www.theguardian.com/uk-news/rss"
+     ]
+    },
+    {
+     "name": "The Independent",
+     "feeds": [
+      "https://www.independent.co.uk/news/uk/rss"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lebanon",
+   "title": "لبنان",
+   "tab": "لبنان",
+   "lang": "ar",
+   "max": 6,
+   "sources": [
+    {
+     "name": "MTV",
+     "anchor": true,
+     "feeds": [
+      "https://sitemaps.mtv.com.lb/fresh/sitemap-news.xml.gz"
+     ],
+     "only": "/news/"
+    },
+    {
+     "name": "LBCI",
+     "feeds": [
+      "https://www.lbcgroup.tv/newssitemap.xml"
+     ],
+     "only": "/news/(lebanon|news-reports|latest-news|breaking-news|lebanon-security|lebanon-economy|exclusive)[a-z-]*/.*ar$"
+    },
+    {
+     "name": "النهار",
+     "feeds": [
+      "https://www.annahar.com/sitemap/sitemap-news.xml"
+     ],
+     "only": "/lebanon/|/economy/"
+    },
+    {
+     "name": "الأخبار",
+     "feeds": [
+      "https://www.al-akhbar.com/sitemap-news.xml"
+     ],
+     "only": "/news/lebanon/|/lebanon/|/politics"
+    },
+    {
+     "name": "الجديد",
+     "feeds": [
+      "https://www.aljadeed.tv/newssitemap.xml"
+     ],
+     "only": "/news/أخبار-لبنان/.*/ar$"
+    },
+    {
+     "name": "نداء الوطن",
+     "feeds": [
+      "https://www.nidaalwatan.com/sitemap"
+     ],
+     "only": "/article/",
+     "titles_from_page": 14,
+     "must": "لبنان|بيروت|عون|سلام|بري|حزب الله|الحزب|الجنوب|الدولة|الجيش|السلاح|بعبدا|عين التينة|جعجع|باسيل|المرفأ|البيطار|اليونيفيل|الحكومة|المجلس"
+    },
+    {
+     "name": "ليبانون فايلز",
+     "feeds": [
+      "https://www.lebanonfiles.com/feed/",
+      "https://www.lebanonfiles.com/rss.xml",
+      "https://www.lebanonfiles.com/sitemap.xml"
+     ]
+    },
+    {
+     "name": "ليبانون ديبايت",
+     "feeds": [
+      "https://www.lebanondebate.com/sitemap_index.xml"
+     ]
+    },
+    {
+     "name": "الوكالة الوطنية",
+     "feeds": [
+      "https://nna-leb.gov.lb/sitemap.xml"
+     ],
+     "only": "/ar/",
+     "titles_from_page": 14
+    }
+   ],
+   "latest": {
+    "title": "آخر الأخبار",
+    "more": "المزيد",
+    "show": 4,
+    "max": 14,
+    "hours": 10,
+    "per_source": 4
+   }
+  },
+  {
+   "id": "israel",
+   "title": "Israel",
+   "tab": "Israel",
+   "lang": "en",
+   "max": 7,
+   "per_source": 2,
+   "max_age_hours": 30,
+   "sources": [
+    {
+     "name": "Haaretz",
+     "feeds": [
+      "https://www.haaretz.com/srv/haaretz-latest-headlines"
+     ],
+     "tag": "subscribers",
+     "anchor": true
+    },
+    {
+     "name": "+972 Magazine",
+     "feeds": [
+      "https://www.972mag.com/feed/"
+     ],
+     "anchor": true,
+     "max_age_hours": 168
+    },
+    {
+     "name": "The Times of Israel",
+     "feeds": [
+      "https://www.timesofisrael.com/feed/"
+     ]
+    },
+    {
+     "name": "The Jerusalem Post",
+     "feeds": [
+      "https://www.jpost.com/rss/rssfeedsfrontpage.aspx"
+     ],
+     "only": "/(israel|middle-east|breaking|international|defense)[^/]*/"
+    },
+    {
+     "name": "Ynet",
+     "feeds": [
+      "https://www.ynetnews.com/Integration/StoryRss3082.xml"
+     ]
+    },
+    {
+     "name": "Globes",
+     "feeds": [
+      "https://en.globes.co.il/WebService/Rss/RssFeeder.asmx/FeederNode?iID=1725"
+     ]
+    },
+    {
+     "name": "Israel Hayom",
+     "feeds": [
+      "https://www.israelhayom.com/feed/"
+     ]
+    }
+   ]
+  }
+ ]
+}

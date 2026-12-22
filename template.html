@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My front page</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Front page">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101214);--ink:light-dark(#14171a,#f1f2f3);--soft:light-dark(#5c646b,#a5adb4);--line:light-dark(#e4e6e8,#2a2f33);--gap:light-dark(#f1f2f4,#1b1f22);--red:#d3283a;
+--world:light-dark(#1c3fd1,#9db2ff);--us:light-dark(#a03e12,#ffb18a);--uk:light-dark(#7a2465,#f0a6d8);--lebanon:light-dark(#0c5a45,#7fd6b8);--israel:light-dark(#0a6580,#84d3ea)}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:4px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
+[lang=ar]{font-family:"IBM Plex Sans Arabic","Geeza Pro",Tahoma,sans-serif}
+a{color:inherit;text-decoration:none}a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radius:6px}
+h1,h2,h3,p,ul{margin:0;padding:0}h3{text-wrap:pretty;overflow-wrap:anywhere}
+header,section,footer{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+header{padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:6px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h1{font-size:22px;line-height:1.2;white-space:nowrap}header p{font-size:13px;color:var(--soft);text-align:end}header p.late{color:var(--red);font-weight:600}
+section{padding-block:10px 6px}section+section{border-top:8px solid var(--gap)}
+h2{break-after:avoid;font-size:17px;line-height:1.4;color:var(--c)}h2 span{font-size:13px;font-weight:400;color:var(--soft);margin-inline-start:8px}
+ul{list-style:none}section>ul>li{display:grid;grid-template-columns:minmax(0,1fr) 44px;column-gap:8px;align-items:center;padding-bottom:10px}section>ul>li+li{border-top:1px solid var(--line)}
+.src{display:flex;flex-wrap:wrap;gap:0 8px;align-items:center;font-size:13px;line-height:1.5}.src b{font-weight:600;color:var(--c)}.src span,small{color:var(--soft)}
+.src em{background:var(--red);color:#fff;border-radius:6px;padding:0 7px;font-style:normal;font-weight:600}
+.logo{width:26px;height:26px;border-radius:6px;object-fit:contain;background:#fff;box-shadow:0 0 0 1px var(--line)}
+section>ul>li>a{grid-column:1/-1;display:flex;gap:12px;align-items:flex-start}section>ul>li>a>span{flex:1}
+.pic{width:92px;height:70px;object-fit:cover;border-radius:8px;background:var(--gap);flex:none}
+.top>a{flex-direction:column-reverse;gap:8px}.top>a>span{width:100%}.top .pic{width:100%;height:auto;aspect-ratio:16/9}
+main button{width:44px;height:44px;border:0;background:none;color:var(--c);display:grid;place-items:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+main button svg{width:28px;height:28px;padding:4px;border-radius:50%;background:var(--gap);fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+main button[aria-expanded=true] svg{background:var(--c);color:var(--bg);transform:rotate(180deg)}
+section>ul>li p{grid-column:1/-1;font-size:15px;line-height:1.5;padding-top:8px;max-width:62ch}section[lang=ar]>ul>li p{line-height:1.75}.none{color:var(--soft);padding-block:8px}
+h3{font-size:16px;line-height:1.3;font-weight:600}.top h3{font-size:20px;line-height:1.25;font-weight:700}
+[lang=ar] h3{line-height:1.5}[lang=ar] .top h3{font-size:19px;line-height:1.5}small{display:block;font-size:13px;margin-top:3px}
+.now{background:var(--gap);border-radius:12px;padding:8px 12px 4px;margin:6px 0 12px;break-inside:avoid}.now h3{display:flex;align-items:center;gap:8px;font-size:15px}.now h3 i{width:9px;height:9px;border-radius:50%;background:var(--red)}
+.now li+li,.now details{border-top:1px solid var(--line)}.now a{display:flex;gap:10px;align-items:flex-start;padding-block:9px;font-size:15px;line-height:1.55}.now b{font-size:13px;color:var(--c);flex:none}.now time{color:var(--soft);font-size:13px;white-space:nowrap}.now .logo{width:22px;height:22px;flex:none;margin-top:1px}.now summary{color:var(--c);font-size:14px}
+footer{border-top:1px solid var(--line);font-size:15px;color:var(--soft);padding-block:4px 10px}summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--ink);cursor:pointer}footer p{max-width:66ch;margin-bottom:10px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:2;display:grid;grid-template-columns:repeat(5,1fr)}
+nav a{min-height:50px;display:grid;place-items:center;align-content:center;gap:4px;font-size:13px;line-height:1.3}nav i{width:22px;height:5px;border-radius:3px;background:var(--c);opacity:.35}nav a[aria-current] i{opacity:1;width:38px}nav a[aria-current]{font-weight:700}
+@media(min-width:760px){body{padding-bottom:0;max-width:1240px;margin:auto}nav{display:none}main{columns:3 300px;column-gap:0;column-rule:1px solid var(--line)}section>ul>li{break-inside:avoid}section{padding-block:12px 14px}section+section{border-top:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body data-stamp="%STAMP%">
+<header><h1>My front page</h1><p id="when">Updated %CLOCK%</p></header>
+<main>
+%SECTIONS%
+</main>
+<footer><details><summary>About this page</summary>
+<p>Tap a headline or photo to open the article on its own site. Tap the arrow for the short summary that the site itself publishes. Logos and photos also come straight from each site.</p>
+<p>Stories carried by several outlets come first, then hard news and the newest. The same story is shown once. Sport, celebrity and lifestyle are left out. The red label appears only when an outlet marks a story as its own exclusive.</p>
+<p>Sources at the last update:</p><ul>%SOURCES%</ul></details></footer>
+<nav aria-label="Sections">%NAV%</nav>
+<script>
+{const main=document.querySelector('main'),born=Date.now(),stamp=+document.body.dataset.stamp;
+main.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const p=document.getElementById(b.getAttribute('aria-controls')),o=p.hidden;p.hidden=!o;b.setAttribute('aria-expanded',o)});
+const bad=i=>{if(i.className==='logo'){const b=document.createElement('b');b.textContent=i.alt;i.replaceWith(b)}else i.remove()};
+document.querySelectorAll('main img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.loading!=='lazy')bad(i);else i.addEventListener('error',()=>bad(i))});
+const ago=(t,ar)=>{const m=Math.max(1,Math.round((Date.now()/1000-t)/60)),f=new Intl.RelativeTimeFormat(ar?'ar-LB-u-nu-latn':'en-GB',{style:ar?'long':'short',numeric:'always'});return m<60?f.format(-m,'minute'):m<1440?f.format(-Math.round(m/60),'hour'):f.format(-Math.round(m/1440),'day')};
+const times=()=>{document.querySelectorAll('time').forEach(t=>t.textContent=ago(+t.dataset.t,t.closest('[lang=ar]')));const w=document.getElementById('when'),late=Date.now()/1000-stamp>10800;w.textContent=(late?'Not refreshed since ':'Updated ')+ago(stamp);w.classList.toggle('late',late)};
+times();setInterval(times,60000);
+const fresh=async()=>{if(document.hidden||Date.now()-born<60000||main.querySelector('[aria-expanded=true]'))return;try{const v=+await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text();if(v>stamp)location.reload()}catch{}};
+document.addEventListener('visibilitychange',fresh);setInterval(fresh,300000);
+const L=[...document.querySelectorAll('nav a')],T=L.map(a=>document.querySelector(a.getAttribute('href')));
+const mark=()=>{let n=0;T.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.35)n=i});if(scrollY>0&&innerHeight+scrollY>=document.body.scrollHeight-4)n=T.length-1;L.forEach((a,i)=>i===n?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};
+addEventListener('scroll',mark,{passive:true});mark();}
+</script>
+</body>
+</html>
