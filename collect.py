@@ -3,7 +3,7 @@
 Runs on GitHub every 30 minutes. Uses only what comes with Python, so there is
 nothing to update. To add or remove a news source, edit sources.json.
 """
-import concurrent.futures as cf, email.utils, gzip, html, json, os, re, sys, time
+import concurrent.futures as cf, email.utils, gzip, html, json, os, re, struct, sys, time
 import urllib.parse, urllib.request, urllib.robotparser
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
@@ -387,35 +387,101 @@ def fill(story, name=""):
         story["desc"] = meta.get("og:description") or meta.get("description") or ""
 
 
+def width(url):
+    """How wide a picture really is, read from the start of the file. 0 if it cannot be opened."""
+    try:
+        b = fetch(ascii_url(url), 400_000, 12)
+    except Exception:
+        return 0
+    try:
+        if b[:8] == b"\x89PNG\r\n\x1a\n":
+            return struct.unpack(">I", b[16:20])[0]
+        if b[:3] == b"GIF":
+            return struct.unpack("<H", b[6:8])[0]
+        if b[:4] == b"\0\0\1\0":
+            return max(b[6 + 16 * i] or 256 for i in range(b[4]))
+        if b[:4] == b"RIFF" and b[8:12] == b"WEBP":
+            if b[12:16] == b"VP8X":
+                return int.from_bytes(b[24:27], "little") + 1
+            if b[12:16] == b"VP8L":
+                return (int.from_bytes(b[21:25], "little") & 0x3FFF) + 1
+            return struct.unpack("<H", b[26:28])[0] & 0x3FFF
+        if b[4:8] == b"ftyp" and b"ispe" in b:
+            return struct.unpack(">I", b[b.index(b"ispe") + 8 : b.index(b"ispe") + 12])[0]
+        if b[:2] == b"\xff\xd8":
+            i = 2
+            while i < len(b) - 9:
+                if b[i] != 0xFF:
+                    i += 1
+                elif 0xC0 <= b[i + 1] <= 0xCF and b[i + 1] not in (0xC4, 0xC8, 0xCC):
+                    return struct.unpack(">H", b[i + 7 : i + 9])[0]
+                elif b[i + 1] == 0xFF or 0xD0 <= b[i + 1] <= 0xD9:
+                    i += 1 if b[i + 1] == 0xFF else 2
+                else:
+                    i += 2 + struct.unpack(">H", b[i + 2 : i + 4])[0]
+        if b.lstrip()[:5] in (b"<svg ", b"<?xml"):
+            return 512
+    except Exception:
+        pass
+    return 0
+
+
+def larger(url):
+    """Asks the same picture address for a bigger size, where the address names a size."""
+    w = re.search(r"([?&](?:width|w)=)(\d+)", url)
+    if w and int(w[2]) < 900:
+        k = 1000 / int(w[2])
+        return re.sub(r"([?&](?:height|h)=)(\d+)", lambda m: m[1] + str(round(int(m[2]) * k)), url.replace(w[0], w[1] + "1000"))
+    return re.sub(r"(ichef\.bbci\.co\.uk/(?:ace|news)/(?:standard|ws)?/?)\d{2,3}/", r"\g<1>800/", url)
+
+
+SHARP, LEAD = 276, 640  # small photos are 92 wide and phones draw 3 dots per point; the big photo needs more
+
+
+def sharpen(story):
+    """Keeps the sharpest photo available, and none at all rather than a blurry one."""
+    good = lambda w: LEAD <= w <= 2200
+    tried = {}
+    for u in dict.fromkeys(x for x in (larger(story["img"]) if story["img"] else "", story["img"]) if x):
+        tried[u] = width(u)
+        if good(tried[u]):
+            break
+    if not any(map(good, tried.values())):
+        probe = {**story, "img": "", "desc": story["desc"]}
+        fill(probe, story["src"])
+        if probe["img"] and probe["img"] not in tried:
+            tried[probe["img"]] = width(probe["img"])
+        story["desc"] = story["desc"] or probe["desc"]
+    best = max(tried, key=lambda u: (good(tried[u]), tried[u]), default="")
+    story["w"] = tried.get(best, 0)
+    story["img"] = best if story["w"] >= SHARP else ""
+
+
 def logo(items):
-    """The site's own icon, the one a phone uses when you save the site to its Home Screen."""
+    """The site's own icon, in the sharpest version that can be found."""
     p = urllib.parse.urlparse(items[0]["link"])
     home = f"{p.scheme}://{p.netloc}/"
-    best = (0, "")
+    urls = []
     try:
         if allowed(home):
             page = fetch(home, 600_000, 12).decode("utf-8", "replace")
             for tag in re.findall(r"<link\b[^>]*>", page, re.I):
                 a = {k.lower(): x or y or z for k, x, y, z in re.findall(r'([\w-]+)\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))', tag)}
                 rel = a.get("rel", "").lower()
-                if "icon" not in rel or "mask" in rel or not a.get("href"):
-                    continue
-                size = int((re.findall(r"\d+", a.get("sizes", "")) or [0])[0])
-                rank = (1000 if "apple" in rel else 0) + min(size, 200) + (150 if ".svg" in a["href"] else 0)
-                if rank >= best[0]:
-                    best = (rank, web(a["href"], home))
+                if "icon" in rel and "mask" not in rel and a.get("href"):
+                    urls.append((("apple" in rel), web(a["href"], home)))
     except Exception as e:
         print("   logo", home, type(e).__name__, e)
-        return home + "favicon.ico"  # the phone tries this one and shows the name if it is missing
-    if best[1]:
-        return best[1]
-    for name in ("apple-touch-icon.png", "favicon.ico"):
-        try:
-            if fetch(home + name, 2000, 8)[:4] in (b"\x89PNG", b"\0\0\1\0"):
-                return home + name
-        except Exception:
-            pass
-    return ""
+    urls = [u for _, u in sorted(urls, key=lambda x: -x[0]) if u][:6] + [home + "apple-touch-icon.png"]
+    urls += [f"https://www.google.com/s2/favicons?domain={p.netloc}&sz=128", f"https://icons.duckduckgo.com/ip3/{p.netloc}.ico"]
+    best = (0, "")
+    for u in dict.fromkeys(urls):
+        w = width(u)
+        if w > best[0]:
+            best = (w, u)
+        if w >= 120:
+            break
+    return best
 
 
 def key_of(sec, src):
@@ -453,21 +519,24 @@ def main():
         status.append({"sec": sec["id"], "src": src["name"] + (" (Telegram)" if src.get("channel") else ""), "ok": ok_at, "err": err, "n": len(items)})
         print(("ok  " if not err else "FAIL"), key, len(items), err)
     # Logos hardly ever change, so each one is looked up once a week.
-    logos, want = old.get("logos", {}), {}
+    logos, want = old.get("icons", {}), {}
     for (sec, src), (items, *_) in zip(jobs, results):
         if src.get("logo"):
-            logos[src["name"]] = {"url": src["logo"], "at": NOW}
+            logos[src["name"]] = {"url": src["logo"], "at": NOW, "w": 180}
         elif src.get("channel"):
-            if src["name"] in AVATARS and not any(x["name"] == src["name"] and not x.get("channel") for x in sec["sources"]):
-                logos[src["name"]] = {"url": AVATARS[src["name"]], "at": 0}
+            continue
         elif items and NOW - logos.get(src["name"], {}).get("at", 0) > 7 * 86400:
             want.setdefault(src["name"], items)
     with cf.ThreadPoolExecutor(8) as ex:
-        for name, u in zip(want, ex.map(logo, want.values())):
-            print("logo", name, u or "none, the name is shown instead")
+        for name, (w, u) in zip(want, ex.map(logo, want.values())):
+            print("logo", name, w, u)
             if u or name not in logos:
-                logos[name] = {"url": u, "at": NOW if u else 0}
-    state["logos"] = logos
+                logos[name] = {"url": u, "at": NOW if w >= 78 else NOW - 6 * 86400, "w": w}
+    shown = {k: v["url"] for k, v in logos.items() if v["w"] >= 48}
+    for name, u in AVATARS.items():  # the channel's picture, when the site offers nothing sharp
+        if logos.get(name, {}).get("w", 0) < 78:
+            shown[name] = u
+    state["icons"] = logos
     taken, data = [], []
     # Lebanon and Israel choose first, so World does not use up their stories.
     order = sorted(conf["sections"], key=lambda s: ["israel", "lebanon", "uk", "us", "arab", "world"].index(s["id"]) if s["id"] in ("israel", "lebanon", "uk", "us", "arab", "world") else 9)
@@ -475,21 +544,27 @@ def main():
     everything = [c for v in chosen.values() for c in v]
     if len(everything) < 5:
         sys.exit("Almost nothing could be read, so the page was left as it was.")
-    known = old.get("pages", {})  # each article page is opened once, not on every update
+    known = old.get("photos", {})  # each article is looked at once, not on every update
     for c in everything:
+        c["w"] = 0
         if c["link"] in known:
             c.update(known[c["link"]])
+
+    def prepare(c):
+        sharpen(c)
+        fill(c) if len(clean(c["desc"])) < 40 and c["img"] else None
+
     with cf.ThreadPoolExecutor(8) as ex:
-        list(ex.map(fill, [c for c in everything if c["link"] not in known]))
-    state["pages"] = {c["link"]: {"img": c["img"], "desc": shorten(c["desc"] or "", c["title"], 600)} for c in everything}
+        list(ex.map(prepare, [c for c in everything if c["link"] not in known]))
+    state["photos"] = {c["link"]: {"img": c["img"], "w": c["w"], "desc": shorten(c["desc"] or "", c["title"], 600)} for c in everything}
     for v in chosen.values():  # the big story at the top of a section needs a photo
-        n = next((n for n, c in enumerate(v) if c["img"]), 0)
+        n = next((n for n, c in enumerate(v) if c["img"] and c["w"] >= LEAD), next((n for n, c in enumerate(v) if c["img"]), 0))
         v.insert(0, v.pop(n)) if v else None
     for sec in conf["sections"]:
         data.append({**sec, "stories": chosen[sec["id"]], "news": latest(sec, pools.get(sec["id"], []), chosen[sec["id"]])})
     from page import render
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "index.html").write_text(render(data, status, NOW, shorten, {k: v["url"] for k, v in logos.items()}), "utf-8")
+    (OUT / "index.html").write_text(render(data, status, NOW, shorten, shown), "utf-8")
     (OUT / "state.json").write_text(json.dumps(state, ensure_ascii=False), "utf-8")
     (OUT / "version.txt").write_text(str(int(NOW)))
     for f in (ROOT / "static").iterdir():
@@ -497,7 +572,7 @@ def main():
     for d in data:
         print(f'\n== {d["id"]}')
         for c in d["stories"]:
-            print("story", c["src"], "|", c["title"][:110], "|", "photo" if c["img"] else "no photo", "| also", *c["also"])
+            print("story", c["src"], "|", c["title"][:110], "|", f'photo {c["w"]}' if c["img"] else "no photo", "| also", *c["also"])
         for c in d["news"]:
             print("news", c["src"], "|", c["title"][:110])
     pics = sum(bool(c["img"]) for c in everything)

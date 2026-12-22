@@ -39,7 +39,7 @@ def item(s, key, first, ar, logos, shorten):
     also = f'<small>{"أيضاً في" if ar else "Also in"} {e(("، " if ar else ", ").join(s["also"]))}</small>' if s["also"] else ""
     text = shorten(s["desc"] or "", s["title"])
     text = e(text, False) if text else ("لا ملخص من الموقع لهذا الخبر." if ar else "The site gives no summary for this one.")
-    return (f'<li{" class=top" if first else ""}><div class="src">{who}{f"<em>{label}</em>" if label else ""}<span>'
+    return (f'<li{(" class=top" if s["w"] >= 640 or not s["img"] else ' class="top small"') if first else ""}><div class="src">{who}{f"<em>{label}</em>" if label else ""}<span>'
             + (f'<time data-t="{int(s["time"])}">{clock(s["time"])}</time>' if s["time"] else "") + (f" · {e(extra)}" if extra else "") + "</span></div>"
             f'<button type="button" aria-expanded="false" aria-controls="{key}" aria-label="{"ملخص: " if ar else "Summary: "}{e(s["title"])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>'
             f'<a href="{e(s["link"])}"><span><h3>{e(s["title"])}</h3>{also}</span>{pic}</a><p id="{key}" hidden>{text}</p></li>')
