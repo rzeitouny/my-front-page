@@ -62,50 +62,79 @@
   },
   {
    "id": "arab",
-   "title": "العالم العربي",
+   "title": "Arab world",
    "tab": "",
    "color": "world",
-   "lang": "ar",
-   "max": 4,
-   "exclude": "لبنان|لبناني|بيروت|حزب الله|اليونيفيل|يونيفيل|جوزيف عون|نواف سلام|نبيه بري|بعبدا|إسرائيل|اسرائيل|الإسرائيلي|نتنياهو|آيزنكوت|أيزنكوت|غزة|حماس|الضفة|فلسطين|أميرك|أمريك|واشنطن|ترامب|ترمب|البيت الأبيض|البنتاغون|بريطاني|لندن|برنهام",
-   "exclude_link": "/(lebanon|sports?|culture|لبنان)/",
+   "lang": "en",
+   "max": 5,
+   "exclude": "\\b(Hegseth|Sen\\.|Senate|Senator|Democrats?|Republicans?|GOP|Biden|Harris|Obama|Epstein|Supreme Court|Prince William|Prince Harry|King Charles|US|U\\.S\\.|USA|UK|U\\.K\\.|EU-US|United States|United Kingdom|America|American|Americans|Britain|British|Briton|Britons|England|English|Scotland|Scottish|Wales|Welsh|Northern Ireland|London|Washington|White House|Pentagon|Congress|Trump|Trump's|Vance|Rubio|Mar-a-Lago|New York|California|Texas|Florida|FBI|CIA|Burnham|Downing Street|Starmer|Lebanon|Lebanese|Beirut|Hezbollah|Aoun|Israel|Israeli|Israelis|Israel's|Netanyahu|Eisenkot|IDF|Knesset|Tel Aviv|Jerusalem|Gaza|Gazan|Gazans|West Bank|Hamas|Palestinian|Palestinians)(?!\\w)",
+   "exclude_link": "/(us-news|uk-news|us-canada|us_and_canada|usa|uk|americas/us|israel[^/]*|lebanon)/",
    "sources": [
     {
-     "name": "العربية",
+     "name": "Al Arabiya",
      "feeds": [
-      "https://www.alarabiya.net/feed/rss2/ar/arab-and-world.xml"
+      "https://english.alarabiya.net/feed/rss2/en/News/middle-east.xml",
+      "https://english.alarabiya.net/feed/rss2/en.xml"
      ],
-     "must": "سعودي|الرياض|سوري|دمشق|مصر|القاهرة|عراق|بغداد|يمن|صنعاء|الحوثي|عدن|ليبي|حفتر|سودان|الخرطوم|الدعم السريع|أردن|عمّان|إمارات|أبوظبي|دبي|قطر|الدوحة|كويت|بحرين|عُمان|مسقط|تونس|جزائر|مغرب|الرباط|موريتاني|صومال|الخليج|الجامعة العربية|عربي"
+     "must": "\\b(Arab|Arabs|Arab League|Gulf|GCC|Saudi|Saudis|Riyadh|Jeddah|Syria|Syrian|Syrians|Damascus|Aleppo|Sharaa|Egypt|Egyptian|Egyptians|Cairo|Sisi|Iraq|Iraqi|Iraqis|Baghdad|Basra|Erbil|Yemen|Yemeni|Yemenis|Houthi|Houthis|Sanaa|Aden|Taiz|Libya|Libyan|Haftar|Tripoli|Benghazi|Sudan|Sudanese|Khartoum|RSF|Darfur|Jordan|Jordanian|Amman|UAE|Emirati|Emirates|Dubai|Abu Dhabi|Qatar|Qatari|Doha|Kuwait|Kuwaiti|Bahrain|Oman|Omani|Muscat|Tunisia|Tunisian|Tunis|Algeria|Algerian|Morocco|Moroccan|Rabat|Mauritania|Somalia|Somali)(?!\\w)"
     },
     {
-     "name": "الشرق الأوسط",
+     "name": "Asharq Al-Awsat",
      "feeds": [
-      "https://aawsat.com/feed"
+      "https://english.aawsat.com/feed"
      ],
-     "must": "سعودي|الرياض|سوري|دمشق|مصر|القاهرة|عراق|بغداد|يمن|صنعاء|الحوثي|عدن|ليبي|حفتر|سودان|الخرطوم|الدعم السريع|أردن|عمّان|إمارات|أبوظبي|دبي|قطر|الدوحة|كويت|بحرين|عُمان|مسقط|تونس|جزائر|مغرب|الرباط|موريتاني|صومال|الخليج|الجامعة العربية|عربي"
+     "must": "\\b(Arab|Arabs|Arab League|Gulf|GCC|Saudi|Saudis|Riyadh|Jeddah|Syria|Syrian|Syrians|Damascus|Aleppo|Sharaa|Egypt|Egyptian|Egyptians|Cairo|Sisi|Iraq|Iraqi|Iraqis|Baghdad|Basra|Erbil|Yemen|Yemeni|Yemenis|Houthi|Houthis|Sanaa|Aden|Taiz|Libya|Libyan|Haftar|Tripoli|Benghazi|Sudan|Sudanese|Khartoum|RSF|Darfur|Jordan|Jordanian|Amman|UAE|Emirati|Emirates|Dubai|Abu Dhabi|Qatar|Qatari|Doha|Kuwait|Kuwaiti|Bahrain|Oman|Omani|Muscat|Tunisia|Tunisian|Tunis|Algeria|Algerian|Morocco|Moroccan|Rabat|Mauritania|Somalia|Somali)(?!\\w)"
     },
     {
-     "name": "سكاي نيوز عربية",
+     "name": "Arab News",
      "feeds": [
-      "https://www.skynewsarabia.com/rss/middle-east.xml"
+      "https://www.arabnews.com/rss.xml",
+      "https://www.arabnews.com/cat/2/rss.xml"
      ],
-     "must": "سعودي|الرياض|سوري|دمشق|مصر|القاهرة|عراق|بغداد|يمن|صنعاء|الحوثي|عدن|ليبي|حفتر|سودان|الخرطوم|الدعم السريع|أردن|عمّان|إمارات|أبوظبي|دبي|قطر|الدوحة|كويت|بحرين|عُمان|مسقط|تونس|جزائر|مغرب|الرباط|موريتاني|صومال|الخليج|الجامعة العربية|عربي"
+     "must": "\\b(Arab|Arabs|Arab League|Gulf|GCC|Saudi|Saudis|Riyadh|Jeddah|Syria|Syrian|Syrians|Damascus|Aleppo|Sharaa|Egypt|Egyptian|Egyptians|Cairo|Sisi|Iraq|Iraqi|Iraqis|Baghdad|Basra|Erbil|Yemen|Yemeni|Yemenis|Houthi|Houthis|Sanaa|Aden|Taiz|Libya|Libyan|Haftar|Tripoli|Benghazi|Sudan|Sudanese|Khartoum|RSF|Darfur|Jordan|Jordanian|Amman|UAE|Emirati|Emirates|Dubai|Abu Dhabi|Qatar|Qatari|Doha|Kuwait|Kuwaiti|Bahrain|Oman|Omani|Muscat|Tunisia|Tunisian|Tunis|Algeria|Algerian|Morocco|Moroccan|Rabat|Mauritania|Somalia|Somali)(?!\\w)"
     },
     {
-     "name": "الجزيرة",
+     "name": "The National",
      "feeds": [
-      "https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9"
+      "https://www.thenationalnews.com/arc/outboundfeeds/rss/category/news/mena/?outputType=xml",
+      "https://www.thenationalnews.com/arc/outboundfeeds/rss/?outputType=xml"
      ],
-     "only": "/(news|politics|ebusiness)/",
-     "must": "سعودي|الرياض|سوري|دمشق|مصر|القاهرة|عراق|بغداد|يمن|صنعاء|الحوثي|عدن|ليبي|حفتر|سودان|الخرطوم|الدعم السريع|أردن|عمّان|إمارات|أبوظبي|دبي|قطر|الدوحة|كويت|بحرين|عُمان|مسقط|تونس|جزائر|مغرب|الرباط|موريتاني|صومال|الخليج|الجامعة العربية|عربي"
+     "must": "\\b(Arab|Arabs|Arab League|Gulf|GCC|Saudi|Saudis|Riyadh|Jeddah|Syria|Syrian|Syrians|Damascus|Aleppo|Sharaa|Egypt|Egyptian|Egyptians|Cairo|Sisi|Iraq|Iraqi|Iraqis|Baghdad|Basra|Erbil|Yemen|Yemeni|Yemenis|Houthi|Houthis|Sanaa|Aden|Taiz|Libya|Libyan|Haftar|Tripoli|Benghazi|Sudan|Sudanese|Khartoum|RSF|Darfur|Jordan|Jordanian|Amman|UAE|Emirati|Emirates|Dubai|Abu Dhabi|Qatar|Qatari|Doha|Kuwait|Kuwaiti|Bahrain|Oman|Omani|Muscat|Tunisia|Tunisian|Tunis|Algeria|Algerian|Morocco|Moroccan|Rabat|Mauritania|Somalia|Somali)(?!\\w)"
     },
     {
-     "name": "الشرق للأخبار",
+     "name": "Al Jazeera",
      "feeds": [
-      "https://asharq.com/sitemap.xml"
+      "https://www.aljazeera.com/xml/rss/all.xml"
      ],
-     "must": "سعودي|الرياض|سوري|دمشق|مصر|القاهرة|عراق|بغداد|يمن|صنعاء|الحوثي|عدن|ليبي|حفتر|سودان|الخرطوم|الدعم السريع|أردن|عمّان|إمارات|أبوظبي|دبي|قطر|الدوحة|كويت|بحرين|عُمان|مسقط|تونس|جزائر|مغرب|الرباط|موريتاني|صومال|الخليج|الجامعة العربية|عربي",
-     "titles_from_page": 10
+     "must": "\\b(Arab|Arabs|Arab League|Gulf|GCC|Saudi|Saudis|Riyadh|Jeddah|Syria|Syrian|Syrians|Damascus|Aleppo|Sharaa|Egypt|Egyptian|Egyptians|Cairo|Sisi|Iraq|Iraqi|Iraqis|Baghdad|Basra|Erbil|Yemen|Yemeni|Yemenis|Houthi|Houthis|Sanaa|Aden|Taiz|Libya|Libyan|Haftar|Tripoli|Benghazi|Sudan|Sudanese|Khartoum|RSF|Darfur|Jordan|Jordanian|Amman|UAE|Emirati|Emirates|Dubai|Abu Dhabi|Qatar|Qatari|Doha|Kuwait|Kuwaiti|Bahrain|Oman|Omani|Muscat|Tunisia|Tunisian|Tunis|Algeria|Algerian|Morocco|Moroccan|Rabat|Mauritania|Somalia|Somali)(?!\\w)"
+    },
+    {
+     "name": "Middle East Eye",
+     "feeds": [
+      "https://www.middleeasteye.net/rss"
+     ],
+     "must": "\\b(Arab|Arabs|Arab League|Gulf|GCC|Saudi|Saudis|Riyadh|Jeddah|Syria|Syrian|Syrians|Damascus|Aleppo|Sharaa|Egypt|Egyptian|Egyptians|Cairo|Sisi|Iraq|Iraqi|Iraqis|Baghdad|Basra|Erbil|Yemen|Yemeni|Yemenis|Houthi|Houthis|Sanaa|Aden|Taiz|Libya|Libyan|Haftar|Tripoli|Benghazi|Sudan|Sudanese|Khartoum|RSF|Darfur|Jordan|Jordanian|Amman|UAE|Emirati|Emirates|Dubai|Abu Dhabi|Qatar|Qatari|Doha|Kuwait|Kuwaiti|Bahrain|Oman|Omani|Muscat|Tunisia|Tunisian|Tunis|Algeria|Algerian|Morocco|Moroccan|Rabat|Mauritania|Somalia|Somali)(?!\\w)"
+    },
+    {
+     "name": "The New Arab",
+     "feeds": [
+      "https://www.newarab.com/rss"
+     ],
+     "must": "\\b(Arab|Arabs|Arab League|Gulf|GCC|Saudi|Saudis|Riyadh|Jeddah|Syria|Syrian|Syrians|Damascus|Aleppo|Sharaa|Egypt|Egyptian|Egyptians|Cairo|Sisi|Iraq|Iraqi|Iraqis|Baghdad|Basra|Erbil|Yemen|Yemeni|Yemenis|Houthi|Houthis|Sanaa|Aden|Taiz|Libya|Libyan|Haftar|Tripoli|Benghazi|Sudan|Sudanese|Khartoum|RSF|Darfur|Jordan|Jordanian|Amman|UAE|Emirati|Emirates|Dubai|Abu Dhabi|Qatar|Qatari|Doha|Kuwait|Kuwaiti|Bahrain|Oman|Omani|Muscat|Tunisia|Tunisian|Tunis|Algeria|Algerian|Morocco|Moroccan|Rabat|Mauritania|Somalia|Somali)(?!\\w)"
+    },
+    {
+     "name": "BBC",
+     "feeds": [
+      "https://feeds.bbci.co.uk/news/world/middle_east/rss.xml"
+     ],
+     "must": "\\b(Arab|Arabs|Arab League|Gulf|GCC|Saudi|Saudis|Riyadh|Jeddah|Syria|Syrian|Syrians|Damascus|Aleppo|Sharaa|Egypt|Egyptian|Egyptians|Cairo|Sisi|Iraq|Iraqi|Iraqis|Baghdad|Basra|Erbil|Yemen|Yemeni|Yemenis|Houthi|Houthis|Sanaa|Aden|Taiz|Libya|Libyan|Haftar|Tripoli|Benghazi|Sudan|Sudanese|Khartoum|RSF|Darfur|Jordan|Jordanian|Amman|UAE|Emirati|Emirates|Dubai|Abu Dhabi|Qatar|Qatari|Doha|Kuwait|Kuwaiti|Bahrain|Oman|Omani|Muscat|Tunisia|Tunisian|Tunis|Algeria|Algerian|Morocco|Moroccan|Rabat|Mauritania|Somalia|Somali)(?!\\w)"
+    },
+    {
+     "name": "France 24",
+     "feeds": [
+      "https://www.france24.com/en/middle-east/rss"
+     ],
+     "must": "\\b(Arab|Arabs|Arab League|Gulf|GCC|Saudi|Saudis|Riyadh|Jeddah|Syria|Syrian|Syrians|Damascus|Aleppo|Sharaa|Egypt|Egyptian|Egyptians|Cairo|Sisi|Iraq|Iraqi|Iraqis|Baghdad|Basra|Erbil|Yemen|Yemeni|Yemenis|Houthi|Houthis|Sanaa|Aden|Taiz|Libya|Libyan|Haftar|Tripoli|Benghazi|Sudan|Sudanese|Khartoum|RSF|Darfur|Jordan|Jordanian|Amman|UAE|Emirati|Emirates|Dubai|Abu Dhabi|Qatar|Qatari|Doha|Kuwait|Kuwaiti|Bahrain|Oman|Omani|Muscat|Tunisia|Tunisian|Tunis|Algeria|Algerian|Morocco|Moroccan|Rabat|Mauritania|Somalia|Somali)(?!\\w)"
     }
    ]
   },
