@@ -7,12 +7,12 @@
    "questions": [
     {
      "topic": "Science",
-     "q": "Which Christmas plant now holds the world record for the largest genome ever assembled?",
+     "q": "Scientists set a world record for the largest set of DNA ever pieced together. Which Christmas plant did it come from?",
      "options": [
-      "Holly",
-      "Poinsettia",
-      "Mistletoe",
-      "Norway spruce"
+      "Holly (spiky leaves, red berries)",
+      "Poinsettia (big red leaves)",
+      "Mistletoe (people kiss under it)",
+      "Norway spruce (a Christmas tree)"
      ],
      "right": 2,
      "why": "Mistletoe has more than 30 times as much DNA as you do. A single cell holds about 60 metres of it. The old record belonged to a lungfish.",
@@ -63,15 +63,15 @@
     },
     {
      "topic": "United States",
-     "q": "The Trump administration agreed to sell a landmark near the White House to his library foundation. Whose headquarters is it?",
+     "q": "The US government agreed to sell a famous building near the White House to Trump's own library foundation. Who has used that building for over a century?",
      "options": [
-      "The Smithsonian",
+      "The Smithsonian museums",
       "The World Bank",
       "The American Red Cross",
       "National Geographic"
      ],
      "right": 2,
-     "why": "The price was $25m, while the city values the site at about $112m. The Red Cross has been there for over a century and says nobody asked it.",
+     "why": "The price was $25m, while the city values the site at about $112m. The Red Cross says nobody asked it first.",
      "source": "Al Jazeera",
      "link": "https://www.aljazeera.com/news/2026/12/23/why-sale-of-the-us-red-cross-building-to-trump-foundation-prompted-backlash"
     },
