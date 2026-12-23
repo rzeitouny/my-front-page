@@ -1,6 +1,7 @@
 // A front page behind a sign-in. One person, any number of devices.
-// Needs: a D1 database bound as DB, and a secret SETUP (the one-time code used to choose the password).
+// Needs a D1 database bound as DB. SETUP is the fingerprint of the one-time code used to choose the password.
 const SITE = "https://rzeitouny.github.io/my-front-page/";
+const SETUP = "78e5684ecf4db61cdac0f9094d91b1c2141d13e5c5b34e216705c53090d189e7";
 const FILES = { "/": "model.html", "/index.html": "index.html", "/version.txt": "version.txt" };
 const YEAR = 365 * 86400;
 const SAFE = {
@@ -62,7 +63,7 @@ export default {
         const name = String(b.name || "").trim();
         if (path === "/api/setup") {
           if (owner) return json({ error: "The password has already been chosen. Sign in instead." }, 409);
-          if (!env.SETUP || !same(await sha(String(b.code || "")), await sha(env.SETUP))) { await miss(db, ip); return json({ error: "This setup link is not valid." }, 403); }
+          if (!same(await sha(String(b.code || "")), SETUP)) { await miss(db, ip); return json({ error: "This setup link is not valid." }, 403); }
           if (!name || name.length > 60 || !isKey(b.key) || !isKey(b.salt)) return json({ error: "Fill in both boxes." }, 400);
           const made = await db.prepare("INSERT OR IGNORE INTO owner VALUES (1, ?, ?, ?)").bind(name.toLowerCase(), b.salt, await sha(b.key)).run();
           if (!made.meta.changes) return json({ error: "The password has already been chosen. Sign in instead." }, 409);
