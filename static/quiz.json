@@ -1,9 +1,9 @@
 {
  "quizzes": [
   {
-   "week": "2026-12-21",
+   "day": "2026-12-23",
    "opens": "2026-12-23T00:00:00+00:00",
-   "closes": "2026-12-26T00:00:00+00:00",
+   "closes": "2026-12-24T06:00:00+00:00",
    "questions": [
     {
      "topic": "Science",
@@ -116,6 +116,69 @@
      "why": "Diab was prime minister when the port exploded in August 2020. He has denied being responsible. Judge Tarek Bitar wrote the indictment.",
      "source": "Al-Monitor",
      "link": "https://www.al-monitor.com/originals/2026/12/beirut-blast-indictment-accuses-former-pm-diab-over-50-officials-murder"
+    }
+   ]
+  },
+  {
+   "day": "2026-12-24",
+   "opens": "2026-12-24T06:00:00+00:00",
+   "closes": "2026-12-25T06:00:00+00:00",
+   "questions": [
+    {
+     "topic": "World",
+     "q": "The US and China surprised everyone by extending an agreement for six more months. What is it about?",
+     "options": [
+      "Working together in space",
+      "Keeping trade taxes low",
+      "Cutting air pollution",
+      "Student visas"
+     ],
+     "right": 1,
+     "why": "Last year the US taxed some Chinese goods at 145 percent. Under the truce, both sides keep those taxes low, now until 10 July.",
+     "source": "CP24",
+     "link": "https://www.cp24.com/news/world/2026/12/23/trump-administration-says-the-us-and-china-have-agreed-to-extend-their-trade-truce-for-6-months/"
+    },
+    {
+     "topic": "Lebanon",
+     "q": "President Aoun is not receiving people who come with Christmas and New Year wishes this year. What reason did he give?",
+     "options": [
+      "Repairs at the palace",
+      "A cold he cannot shake off",
+      "A long trip abroad",
+      "The situation in the country"
+     ],
+     "right": 3,
+     "why": "Presidents usually hold a holiday reception. His office said he was sorry to skip it, and sent good wishes to all Lebanese.",
+     "source": "MTV Lebanon",
+     "link": "https://www.mtv.com.lb/en/news/1771084"
+    },
+    {
+     "topic": "United Kingdom",
+     "q": "Reform UK's Christmas advert upset church leaders. Why?",
+     "options": [
+      "It was filmed in a church against their advice",
+      "It changed the words of a carol",
+      "It used an actor dressed as a bishop",
+      "It was played during a church service"
+     ],
+     "right": 0,
+     "why": "It was filmed in a village church in Northamptonshire. The local church council said yes, although the diocese above it had advised against it.",
+     "source": "Left Foot Forward",
+     "link": "https://leftfootforward.org/2026/12/reform-christmas-advert-filmed-in-church-despite-diocese-warning-against-it/"
+    },
+    {
+     "topic": "World",
+     "q": "What did US intelligence reportedly find inside Iranian drones that were used against American forces?",
+     "options": [
+      "Old mobile phones",
+      "Motorbike engines",
+      "American computer chips",
+      "Washing machine parts"
+     ],
+     "right": 2,
+     "why": "They were made by Nvidia, the company behind much of the AI boom. The US has banned selling chips to Iran since 1995, so they went through middlemen in Asia.",
+     "source": "The National",
+     "link": "https://www.thenationalnews.com/news/gulf/2026/12/23/nvidia-chips-found-in-iranian-drones-used-to-attack-us-forces/"
     }
    ]
   }
