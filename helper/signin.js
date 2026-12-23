@@ -40,6 +40,7 @@ const tables = (db) => db.batch([
   db.prepare("CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, token TEXT UNIQUE, name TEXT, place TEXT, since INTEGER, seen INTEGER)"),
   db.prepare("CREATE TABLE IF NOT EXISTS misses (ip TEXT, at INTEGER)"),
   db.prepare("CREATE TABLE IF NOT EXISTS tiles (pos INTEGER PRIMARY KEY, name TEXT, note TEXT, url TEXT, icon TEXT, color TEXT, size TEXT)"),
+  db.prepare("CREATE TABLE IF NOT EXISTS birthdays (day TEXT, name TEXT, PRIMARY KEY (day, name))"),
   db.prepare("CREATE TABLE IF NOT EXISTS links (name TEXT PRIMARY KEY, url TEXT)"),
 ]);
 let ready;
@@ -96,6 +97,14 @@ export default {
         await db.prepare("DELETE FROM devices WHERE id = ?").bind(String(b.id || "")).run();
         return json({ ok: true }, 200, b.id === me.id ? cookie("", 0) : {});
       }
+      // The whole birthday list at once: [["12-25", "Name"], ...]
+      if (path === "/api/birthdays") {
+        const list = b.list;
+        if (!Array.isArray(list) || !list.length || list.length > 500 || !list.every((x) => Array.isArray(x) && /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(x[0]) && typeof x[1] === "string" && x[1].trim() && x[1].length <= 80)) return json({ error: "That is not a list of birthdays." }, 400);
+        const add = db.prepare("INSERT OR IGNORE INTO birthdays VALUES (?, ?)");
+        await db.batch([db.prepare("DELETE FROM birthdays"), ...list.map((x) => add.bind(x[0], x[1].trim()))]);
+        return json({ ok: true });
+      }
       if (path === "/api/calendar") {
         if (b.remove) { await db.prepare("DELETE FROM links WHERE name = ?").bind(String(b.remove)).run(); return json({ ok: true }); }
         const link = Object.hasOwn(HOLIDAYS, b.holidays) ? HOLIDAYS[b.holidays] : String(b.url || "").trim().replace(/^webcals?:/i, "https:");
@@ -123,6 +132,7 @@ export default {
       return json(results.map((d) => ({ ...d, me: d.id === me.id })));
     }
     if (path === "/api/tiles") return json((await db.prepare("SELECT * FROM tiles ORDER BY pos").all()).results);
+    if (path === "/api/birthdays") return json((await db.prepare("SELECT day, name FROM birthdays ORDER BY day, name").all()).results);
     if (path === "/api/calendars") return json((await db.prepare("SELECT name, url FROM links ORDER BY rowid").all()).results.map((c) => ({ id: c.name, kind: kind(c.url), country: country(c.url) })));
     if (path === "/api/calendar") {
       const saved = await db.prepare("SELECT url FROM links WHERE name = ?").bind(url.searchParams.get("id") || "calendar").first();
