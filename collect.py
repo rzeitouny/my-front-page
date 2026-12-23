@@ -1,6 +1,6 @@
 """Collects headlines, picks the ones that matter and writes the page.
 
-Runs on GitHub every 30 minutes. Uses only what comes with Python, so there is
+Runs on GitHub about every 20 to 25 minutes. Uses only what comes with Python, so there is
 nothing to update. To add or remove a news source, edit sources.json.
 """
 import concurrent.futures as cf, email.utils, gzip, html, json, os, re, struct, sys, time

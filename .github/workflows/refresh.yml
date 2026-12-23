@@ -9,12 +9,12 @@ permissions:
   contents: read
   pages: write
   id-token: write
-concurrency:
-  group: pages
-  cancel-in-progress: false
 jobs:
   update:
     runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     timeout-minutes: 10
     environment:
       name: github-pages
@@ -46,3 +46,21 @@ jobs:
         run: sleep 45
       - if: steps.deploy2.outcome == 'failure'
         uses: actions/deploy-pages@v5
+  # GitHub's own timer above often skips runs, so each update also starts the next one.
+  # The 20-minute wait is set on the "pause" environment in the project settings, and no
+  # machine runs while it waits. A newer update replaces a wait that is already going on.
+  next:
+    needs: update
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: next-update
+      cancel-in-progress: true
+    environment: pause
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run refresh.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
