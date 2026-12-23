@@ -102,11 +102,11 @@ export default {
   },
 };
 
-const door = (salt) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>My front page</title><meta name="robots" content="noindex">
-<style>:root{color-scheme:light dark}*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:20px;font:17px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:light-dark(#14171a,#f1f2f3);background:linear-gradient(light-dark(#9cc9dc,#0b1826),light-dark(#f3b58d,#274a5e)) fixed}
+const door = (salt) => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Beiti</title><meta name="robots" content="noindex">
+<style>:root{color-scheme:light dark}*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:20px;font:17px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:light-dark(#14171a,#f1f2f3);background:light-dark(#f5f5f7,#000)}
 form{width:100%;max-width:380px;padding:26px 22px;border-radius:26px;background:light-dark(#fff,#1c1c1e);box-shadow:0 8px 24px #0002}h1{margin:0 0 4px;font-size:28px;line-height:1.15}p{margin:0 0 16px;color:light-dark(#596169,#a9b1b8);font-size:15px}label{display:block;margin:0 0 14px;font-size:15px;font-weight:600}
 input{display:block;width:100%;margin-top:6px;padding:12px 14px;font:inherit;font-size:17px;font-weight:400;color:inherit;border:1px solid light-dark(#8a929a,#6b737a);border-radius:14px;background:light-dark(#f6f7f8,#2a2c2f)}button{width:100%;min-height:50px;border:0;border-radius:16px;font:inherit;font-weight:600;color:#fff;background:#0c5a45;cursor:pointer}button:disabled{opacity:.6}:focus-visible{outline:3px solid #2b7de0;outline-offset:2px}#say{margin:14px 0 0;color:light-dark(#a01525,#ff9aa4)}#say:empty{display:none}[hidden]{display:none!important}</style></head><body>
-<form id="f"><h1>My front page</h1><p id="lead">Sign in to see your page.</p>
+<form id="f"><h1>Beiti <span lang="ar" dir="rtl" style="font-size:.72em;font-weight:500;color:light-dark(#0c5a45,#7fd6b8)">بيتي</span></h1><p id="lead">Sign in to see your page.</p>
 <div id="boxes"><label>Username<input name="name" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" required></label>
 <label>Password<input name="pw" type="password" autocomplete="current-password" required></label>
 <label>Name for this device<input name="device" maxlength="40" autocomplete="off" required></label><button>Sign in</button></div><p id="say" role="alert"></p></form>
