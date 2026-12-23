@@ -40,7 +40,10 @@ main{container-type:inline-size}#bar{display:flex;align-items:center;justify-con
 .logo{width:20px;height:20px;border-radius:5px;object-fit:contain;background:#fff;box-shadow:0 0 0 1px var(--line);flex:none}
 .track h4{font-size:15px;line-height:20px;font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}[lang=ar] .track h4{font-size:14.5px;line-height:21px}
 @container(min-width:1000px){.track h4{-webkit-line-clamp:3}[lang=ar] .track h4{font-size:14px;line-height:20px}.pic{width:76px;height:76px}}
-.dots{position:absolute;bottom:5px;inset-inline:0;display:flex;justify-content:center;gap:5px;pointer-events:none}.dots i{width:5px;height:5px;border-radius:3px;background:var(--soft);opacity:.35;transition:width .25s,opacity .25s}.dots i.on{width:14px;opacity:1;background:var(--c)}
+.dots{position:absolute;bottom:0;inset-inline:0;display:flex;justify-content:center;align-items:center;height:26px}.dots button{height:26px;padding:0;border:0;background:none}
+.dots .dot{width:15px;display:grid;place-items:center}.dots .dot::before{content:"";width:6px;height:6px;border-radius:3px;background:var(--soft);opacity:.45;transition:width .25s,opacity .25s}.dots .dot.on{width:23px}.dots .dot.on::before{width:15px;opacity:1;background:var(--c)}
+.dots .step{width:44px;display:grid;place-items:center;color:var(--soft)}.dots .step::before{content:"";width:8px;height:8px;border:solid;border-width:2px 2px 0 0;transform:rotate(45deg)}.dots .back::before{transform:rotate(-135deg)}[dir=rtl] .dots .step::before{transform:rotate(-135deg)}[dir=rtl] .dots .back::before{transform:rotate(45deg)}
+@media(hover:hover){.dots button:hover{color:var(--ink)}.dots .dot:hover::before{opacity:1}}
 .wait{padding:36px 18px;color:var(--soft)}
 @media(hover:hover){#shelf a:hover :is(img,i){transform:scale(1.05)}}
 /* Moving things around */
@@ -88,7 +91,9 @@ class News{
       if(i.logo){const g=new Image();g.className='logo';g.alt=g.title=i.src;g.referrerPolicy='no-referrer';g.onerror=()=>g.replaceWith(el('span','',i.src));g.src=i.logo;s.append(g)}if(!i.logo)s.append(el('span','',i.src));
       if(i.time){const t=el('time','',ago(i.time,this.ar));t.dataset.t=i.time;s.append(t)}
       d.append(s,el('h4','',i.title));a.append(d);return a}));
-    this.dots=el('div','dots');this.dots.append(...items.map(()=>el('i')));
+    this.dots=el('div','dots');
+    const press=(c,label,to)=>{const b=el('button',c);b.type='button';b.setAttribute('aria-label',label);b.addEventListener('click',()=>{this.next=Date.now()+REST;this.show(to())});return b},A=this.ar;
+    if(items.length>1)this.dots.append(press('step back',A?'الخبر السابق':'Previous story',()=>this.at()-1),...items.map((_,i)=>press('dot',(A?'الخبر ':'Story ')+(i+1),()=>i)),press('step',A?'الخبر التالي':'Next story',()=>this.at()+1));
     this.box.replaceChildren(head,this.track,this.dots);
     this.go(Math.max(0,items.findIndex(i=>i.link===cur)),'instant');this.mark();
     this.track.addEventListener('scroll',()=>this.mark(),{passive:true});
@@ -97,9 +102,11 @@ class News{
     this.track.addEventListener('pointerenter',e=>{this.over=e.pointerType==='mouse'});this.track.addEventListener('pointerleave',()=>{this.over=false})}
   at(){return this.track?.clientWidth?Math.round(Math.abs(this.track.scrollLeft)/this.track.clientWidth):0}
   go(n,behavior='smooth'){this.track.scrollTo({left:n*this.track.clientWidth*(this.ar?-1:1),behavior})}
-  mark(){const n=this.at();[...this.dots.children].forEach((d,i)=>d.classList.toggle('on',i===n))}
+  mark(){const n=this.at();$$('.dot',this.dots).forEach((d,i)=>{d.classList.toggle('on',i===n);if(i===n)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current')})}
+  show(n){const c=this.items.length;if(n>=0&&n<c)return this.go(n,calm.matches?'instant':'smooth');const to=n<0?c-1:0;if(calm.matches)return this.go(to,'instant');
+    this.track.animate([{opacity:1},{opacity:0}],250).finished.then(()=>{this.go(to,'instant');this.track.animate([{opacity:0},{opacity:1}],250)}).catch(()=>{})}
   tick(){if(!this.track||this.items.length<2||calm.matches||editing||document.hidden||this.over||Date.now()<this.next)return;this.next=Date.now()+EVERY;
-    const n=this.at()+1;if(n<this.items.length)this.go(n);else this.track.animate([{opacity:1},{opacity:0}],250).finished.then(()=>{this.go(0,'instant');this.track.animate([{opacity:0},{opacity:1}],250)}).catch(()=>{})}
+    this.show(this.at()+1)}
 }
 const news=$$('.news').map((b,i)=>new News(b,i*2600));
 setInterval(()=>news.forEach(n=>n.tick()),250);
