@@ -2,7 +2,10 @@
 // Needs a D1 database bound as DB. The widgets other than News are rows in its table tiles. SETUP is the fingerprint of the one-time code used to choose the password.
 const SITE = "https://rzeitouny.github.io/my-front-page/";
 const SETUP = "78e5684ecf4db61cdac0f9094d91b1c2141d13e5c5b34e216705c53090d189e7";
-const FILES = { "/": "model.html", "/index.html": "index.html", "/version.txt": "version.txt" };
+const FILES = { "/": "model.html", "/index.html": "index.html", "/version.txt": "version.txt", "/ical.js": "ical.js" };
+// The private, read-only address of a Google calendar. Nothing else is accepted, so the page can never be made to fetch another site.
+const ICAL = /^https:\/\/calendar\.google\.com\/calendar\/ical\/[^/?#\s]+\/private-[0-9a-f]+\/basic\.ics$/;
+const readCalendar = (link) => fetch(link, { redirect: "manual" });
 const YEAR = 365 * 86400;
 const SAFE = {
   "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer",
@@ -25,6 +28,7 @@ const tables = (db) => db.batch([
   db.prepare("CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, token TEXT UNIQUE, name TEXT, place TEXT, since INTEGER, seen INTEGER)"),
   db.prepare("CREATE TABLE IF NOT EXISTS misses (ip TEXT, at INTEGER)"),
   db.prepare("CREATE TABLE IF NOT EXISTS tiles (pos INTEGER PRIMARY KEY, name TEXT, note TEXT, url TEXT, icon TEXT, color TEXT, size TEXT)"),
+  db.prepare("CREATE TABLE IF NOT EXISTS links (name TEXT PRIMARY KEY, url TEXT)"),
 ]);
 let ready;
 
@@ -80,6 +84,14 @@ export default {
         await db.prepare("DELETE FROM devices WHERE id = ?").bind(String(b.id || "")).run();
         return json({ ok: true }, 200, b.id === me.id ? cookie("", 0) : {});
       }
+      if (path === "/api/calendar") {
+        const link = String(b.url || "").trim();
+        if (!link) { await db.prepare("DELETE FROM links WHERE name = 'calendar'").run(); return json({ ok: true }); }
+        if (!ICAL.test(link)) return json({ error: "That is not the secret address. It starts with https://calendar.google.com/calendar/ical/ and ends with basic.ics." }, 400);
+        if (!(await readCalendar(link)).ok) return json({ error: "Google did not accept that address. Copy it again and try once more." }, 400);
+        await db.prepare("INSERT OR REPLACE INTO links VALUES ('calendar', ?)").bind(link).run();
+        return json({ ok: true });
+      }
       return json({ error: "Not found." }, 404);
     }
     if (req.method !== "GET") return send("", 405);
@@ -95,6 +107,12 @@ export default {
       return json(results.map((d) => ({ ...d, me: d.id === me.id })));
     }
     if (path === "/api/tiles") return json((await db.prepare("SELECT * FROM tiles ORDER BY pos").all()).results);
+    if (path === "/api/calendar") {
+      const saved = await db.prepare("SELECT url FROM links WHERE name = 'calendar'").first();
+      if (!saved) return send(null, 204);
+      const r = await readCalendar(saved.url);
+      return r.ok ? send(r.body, 200, { "content-type": "text/calendar; charset=utf-8" }) : json({ error: "Google Calendar did not answer." }, 502);
+    }
     if (!Object.hasOwn(FILES, path)) return send("Not found", 404);
     const r = await fetch(SITE + FILES[path] + "?" + now());
     if (!r.ok) return send("The news page is not answering. Try again in a minute.", 502);
