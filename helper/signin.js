@@ -6,7 +6,12 @@ const FILES = { "/": "model.html", "/index.html": "index.html", "/version.txt": 
 // Read-only calendar addresses: Google's secret address and iCloud's public link. Nothing else is accepted, so the page can never be made to fetch another site.
 const GOOGLE = /^https:\/\/calendar\.google\.com\/calendar\/ical\/[^/?#\s]+\/private-[0-9a-f]+\/basic\.ics$/;
 const ICLOUD = /^https:\/\/p\d+-(caldav|calendars)\.icloud\.com\/published\/2\/[\w-]+$/;
-const kind = (link) => GOOGLE.test(link) ? "Google" : ICLOUD.test(link) ? "iCloud" : null;
+const HOLIDAYS = {
+  Lebanon: "https://calendar.google.com/calendar/ical/en-gb.lb%23holiday%40group.v.calendar.google.com/public/basic.ics",
+  UK: "https://www.gov.uk/bank-holidays/england-and-wales.ics",
+};
+const country = (link) => Object.keys(HOLIDAYS).find((c) => HOLIDAYS[c] === link);
+const kind = (link) => country(link) ? "Public holidays" : GOOGLE.test(link) ? "Google" : ICLOUD.test(link) ? "iCloud" : null;
 async function readCalendar(link) {
   let r = await fetch(link, { redirect: "manual" });
   const next = r.status >= 300 && r.status < 400 && new URL(r.headers.get("location") || "", link).href;
@@ -93,11 +98,11 @@ export default {
       }
       if (path === "/api/calendar") {
         if (b.remove) { await db.prepare("DELETE FROM links WHERE name = ?").bind(String(b.remove)).run(); return json({ ok: true }); }
-        const link = String(b.url || "").trim().replace(/^webcals?:/i, "https:");
+        const link = Object.hasOwn(HOLIDAYS, b.holidays) ? HOLIDAYS[b.holidays] : String(b.url || "").trim().replace(/^webcals?:/i, "https:");
         if (!kind(link)) return json({ error: "That is not a Google secret address or an iCloud public link. Copy it again and try once more." }, 400);
         const count = await db.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(url = ?), 0) AS had FROM links").bind(link).first();
         if (count.had) return json({ error: "That calendar is already on your page." }, 400);
-        if (count.n >= 8) return json({ error: "You can add up to 8 calendars. Remove one first." }, 400);
+        if (count.n >= 12) return json({ error: "You can add up to 12 calendars. Remove one first." }, 400);
         const r = await readCalendar(link).catch(() => null);
         if (!r?.ok) return json({ error: kind(link) + " did not accept that link. Copy it again and try once more." }, 400);
         await db.prepare("INSERT INTO links VALUES (?, ?)").bind("calendar-" + random().slice(0, 12), link).run();
@@ -118,7 +123,7 @@ export default {
       return json(results.map((d) => ({ ...d, me: d.id === me.id })));
     }
     if (path === "/api/tiles") return json((await db.prepare("SELECT * FROM tiles ORDER BY pos").all()).results);
-    if (path === "/api/calendars") return json((await db.prepare("SELECT name, url FROM links ORDER BY rowid").all()).results.map((c) => ({ id: c.name, kind: kind(c.url) })));
+    if (path === "/api/calendars") return json((await db.prepare("SELECT name, url FROM links ORDER BY rowid").all()).results.map((c) => ({ id: c.name, kind: kind(c.url), country: country(c.url) })));
     if (path === "/api/calendar") {
       const saved = await db.prepare("SELECT url FROM links WHERE name = ?").bind(url.searchParams.get("id") || "calendar").first();
       if (!saved) return send(null, 204);
