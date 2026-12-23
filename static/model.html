@@ -34,6 +34,11 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 @media(min-width:700px){h1{font-size:38px}.w{height:196px}.big{height:460px}.pic{width:128px;height:128px}.track h3,[lang=ar] .track h3{font-size:20px}}
 .dots{position:absolute;bottom:10px;inset-inline:0;display:flex;justify-content:center;gap:6px;pointer-events:none}.dots i{width:6px;height:6px;border-radius:3px;background:var(--soft);opacity:.35;transition:width .25s,opacity .25s}.dots i.on{width:16px;opacity:1;background:var(--c)}
 .wait{padding:46px 18px;color:var(--soft)}
+/* Where this page is signed in (only on the private address) */
+#places{margin-top:16px;border-radius:22px;background:var(--card);box-shadow:0 1px 2px #0000001a,0 8px 24px #0000001a;font-size:15px}
+#places summary{display:flex;gap:10px;align-items:center;min-height:48px;padding:0 18px;cursor:pointer;border-radius:22px;list-style:none}#places summary::-webkit-details-marker{display:none}#places summary span{flex:1;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#places summary::after{content:"";width:8px;height:8px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-4px}#places[open] summary::after{transform:rotate(225deg);margin-top:4px}
+#places ul{list-style:none;margin:0;padding:0 18px 8px}#places li{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}#places li div{flex:1}#places li p{font-weight:600;overflow-wrap:anywhere}#places small{font-size:13px;color:var(--soft)}
+#places button{min-height:44px;padding:0 14px;border:0;border-radius:14px;font-size:14px;font-weight:600;background:light-dark(#f0f1f3,#2c2e31);color:light-dark(#a01525,#ff9aa4)}#places>p{padding:0 18px 12px;color:light-dark(#a01525,#ff9aa4)}#places>p:empty{display:none}
 /* Moving things around */
 .tools{display:none;position:absolute;inset:0;z-index:3;touch-action:none;cursor:grab;background:light-dark(#ffffff4d,#0000004d)}
 .editing .tools{display:block}.editing .w{animation:j .28s ease-in-out infinite alternate}.editing .w:nth-child(even){animation-delay:.12s}
@@ -59,6 +64,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 <section class="w news" id="uk" style="--c:var(--uk)"><h2>United Kingdom</h2><p class="wait">Loading the news</p></section>
 <section class="w news" id="us" style="--c:var(--us)"><h2>United States</h2><p class="wait">Loading the news</p></section>
 </main>
+<details id="places" hidden><summary><b>Signed in on</b><span></span></summary><ul></ul><p role="status"></p></details>
 </div>
 <script>
 {const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],grid=$('#grid'),calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -94,11 +100,22 @@ const news=$$('.news').map((b,i)=>new News(b,i*2600));
 setInterval(()=>news.forEach(n=>n.tick()),250);
 addEventListener('resize',()=>news.forEach(n=>n.track&&n.go(n.at(),'instant')));
 const load=async()=>{const v=+await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text();if(!(v>stamp))return;
-  const d=new DOMParser().parseFromString(await(await fetch('./?'+v,{cache:'no-store'})).text(),'text/html');
+  const d=new DOMParser().parseFromString(await(await fetch('index.html?'+v,{cache:'no-store'})).text(),'text/html');
   for(const n of news){const items=$$(`#${n.box.id}>ul>li`,d).map(l=>({link:$(':scope>a',l)?.href,title:$('h3',l)?.textContent,src:$('.logo',l)?.alt||$('.src b',l)?.textContent||'',logo:$('.logo',l)?.src,pic:$('.pic',l)?.src,time:+$('time',l)?.dataset.t})).filter(i=>/^https?:/.test(i.link)&&i.title);if(items.length)n.fill(items)}
   stamp=v};
 const quiet=()=>{if(document.hidden||editing)return;today();$$('time[data-t]').forEach(t=>{t.textContent=ago(+t.dataset.t,t.closest('[lang=ar]'))});load().catch(()=>{if(!stamp)$$('.wait').forEach(w=>{w.textContent=w.closest('[lang=ar]')?'تعذّر تحميل الأخبار':'The news did not load. Reopen the page to try again.'})})};
 quiet();setInterval(quiet,60000);document.addEventListener('visibilitychange',quiet);
+
+// Where this page is signed in. The private address answers this; the public site has no sign-in.
+if(location.hostname.endsWith('.workers.dev')||location.hostname==='127.0.0.1'){const box=$('#places'),list=$('ul',box),note=$('p[role]',box);
+  const show=async()=>{const r=await fetch('/api/devices',{cache:'no-store'});if(r.status===401)return location.reload();if(!r.ok)return;const all=await r.json();
+    $('summary span',box).textContent=all.map(d=>d.name).join(', ');
+    list.replaceChildren(...all.map(d=>{const li=el('li'),t=el('div'),b=el('button','',d.me?'Sign out':'Remove');b.type='button';if(!d.me)b.setAttribute('aria-label','Remove '+d.name);
+      t.append(el('p','',d.name),el('small','',(d.me?'This device':'Last used '+ago(d.seen)+' ago')+(d.place?', near '+d.place:'')));
+      let sure=false;b.addEventListener('click',async()=>{if(!sure){sure=true;b.textContent=d.me?'Tap again to sign out':'Tap again to remove';setTimeout(()=>{sure=false;b.textContent=d.me?'Sign out':'Remove'},4000);return}
+        note.textContent='';try{const r=await fetch('/api/remove',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:d.id})});if(!r.ok)throw 0;d.me?location.reload():await show()}catch{note.textContent='That did not work. Try again.'}});
+      li.append(t,b);return li}));box.hidden=false};
+  show().catch(()=>{});box.addEventListener('toggle',()=>box.open&&show().catch(()=>{}))}
 
 // Moving and resizing. The arrangement is remembered on this device only.
 const KEY='front-page-model',save=()=>{try{localStorage.setItem(KEY,JSON.stringify($$('.w').map(w=>[w.id,w.classList.contains('big')])))}catch{}};
