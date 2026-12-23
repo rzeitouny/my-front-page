@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>My front page (model)</title>
+<title>My front page</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon.png">
 <style>
@@ -12,7 +12,7 @@
 *{box-sizing:border-box;min-width:0}h1,h2,h3,p{margin:0}
 body{margin:0;color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;background:light-dark(#f3b58d,#0e2030);-webkit-text-size-adjust:100%}
 #wall{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
-.d{display:none}@media(prefers-color-scheme:dark){.l{display:none}.d{display:block}}
+.d{display:none}@media(min-aspect-ratio:3/4){#wall circle{display:none}}@media(prefers-color-scheme:dark){.l{display:none}.d{display:block}}
 .screen{max-width:680px;margin:auto;padding:calc(18px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 4px 14px;color:light-dark(#10283a,#fff)}
 header p{font-size:15px;font-weight:500}h1{font-size:30px;line-height:1.1}
@@ -28,7 +28,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .track a>div{flex:1;display:flex;flex-direction:column;gap:6px}
 .src{display:flex;align-items:center;gap:7px;font-size:13px;line-height:22px;color:var(--soft)}.src span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.src time{white-space:nowrap}.src time::before{content:"· "}
 .logo{width:22px;height:22px;border-radius:6px;object-fit:contain;background:#fff;box-shadow:0 0 0 1px var(--line);flex:none}
-.track h4{margin:0;font-size:17px;line-height:1.26;font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}[lang=ar] .track h4{font-size:16px;line-height:1.5}
+.track h4{margin:0;font-size:17px;line-height:1.36;font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}[lang=ar] .track h4{font-size:16px;line-height:1.5}
 @media(min-width:700px){h1{font-size:38px}#news h2{font-size:28px}.w{height:192px}.pic{width:128px;height:128px}.track h4,[lang=ar] .track h4{font-size:20px}}
 .dots{position:absolute;bottom:10px;inset-inline:0;display:flex;justify-content:center;gap:6px;pointer-events:none}.dots i{width:6px;height:6px;border-radius:3px;background:var(--soft);opacity:.35;transition:width .25s,opacity .25s}.dots i.on{width:16px;opacity:1;background:var(--c)}
 .wait{padding:42px 18px;color:var(--soft)}
@@ -42,7 +42,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 </style>
 </head>
 <body>
-<svg id="wall" viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<svg id="wall" viewBox="0 0 400 800" preserveAspectRatio="none" aria-hidden="true">
 <defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#9cc9dc"/><stop offset=".55" stop-color="#f6d9bd"/><stop offset="1" stop-color="#f3b58d"/></linearGradient><linearGradient id="b" x2="0" y2="1"><stop stop-color="#0b1826"/><stop offset="1" stop-color="#274a5e"/></linearGradient></defs>
 <g class="l"><path fill="url(#a)" d="M0 0h400v800H0z"/><circle cx="300" cy="420" r="34" fill="#fff3dc"/><path fill="#c9b3b0" d="M0 520c50-50 80-20 120-62s70-28 110 10 90-30 170 22v320H0z"/><path fill="#8d95a3" d="M0 590c60-36 100-6 150-34s110-44 160-6 60 8 90 0v260H0z"/><path fill="#4f7480" d="M0 672c70-30 130 14 200-14s130-34 200 2v150H0z"/><path fill="#2b5561" d="M0 742c90-22 150 16 230-4s120-14 170 2v70H0z"/></g>
 <g class="d"><path fill="url(#b)" d="M0 0h400v800H0z"/><circle cx="300" cy="150" r="24" fill="#e9eef0"/><path fill="#26435a" d="M0 520c50-50 80-20 120-62s70-28 110 10 90-30 170 22v320H0z"/><path fill="#1b3446" d="M0 590c60-36 100-6 150-34s110-44 160-6 60 8 90 0v260H0z"/><path fill="#122635" d="M0 672c70-30 130 14 200-14s130-34 200 2v150H0z"/><path fill="#0b1a26" d="M0 742c90-22 150 16 230-4s120-14 170 2v70H0z"/></g>
