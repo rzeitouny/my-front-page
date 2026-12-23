@@ -205,11 +205,12 @@ const merge=lists=>{const now=Date.now(),today=dayKey(new Date()),tomorrow=dayKe
   return out.sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:a.at-b.at).slice(0,9).map(o=>({title:o.title,when:[o.day===today?(o.when==='Now'?'':'Today'):o.day===tomorrow?'Tomorrow':new Date(o.day+'T12:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',',''),o.when].filter(Boolean).join(' ')+(o.where?' · '+o.where.join(', '):'')}))};
 let cals=[],calNext=0;
 // Birthdays: the saved list, plus any "Name's birthday" in the calendars. Those leave the Calendar widget.
+// Same day, same first name and the same surname but for its vowels (Zeitouny, Zeitouni) is one person.
 // Only their start day counts: a phone can save a birthday that ends centuries later.
 let born=[],marked=[];
 const drawBdays=()=>{const box=$('#bday');if(!box)return;const head=$('.face>div',box),today=dayKey(new Date()),tomorrow=dayKey(new Date(Date.now()+864e5)),y=+today.slice(0,4),seen=new Set();
   const next=d=>{const on=n=>d==='02-29'&&new Date(n,1,29).getMonth()!==1?n+'-02-28':n+'-'+d;return on(y)<today?on(y+1):on(y)};
-  const all=[...marked,...born].map(b=>({day:next(b.day),name:b.name})).filter(b=>{const k=b.day+b.name.toLowerCase();return!seen.has(k)&&seen.add(k)}).sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:a.name.localeCompare(b.name)),now=all.filter(b=>b.day===today),later=all.filter(b=>b.day>today).slice(0,6);
+  const all=[...marked,...born].map(b=>({day:next(b.day),name:b.name})).filter(b=>{const[first,...rest]=b.name.normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'').split(/[^\p{L}]+/u).filter(Boolean),k=b.day+first+'|'+rest.join('').replace(/[aeiouy]/g,'');return!seen.has(k)&&seen.add(k)}).sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:a.name.localeCompare(b.name)),now=all.filter(b=>b.day===today),later=all.filter(b=>b.day>today).slice(0,6);
   const who=n=>{const b=el('b','who',n);b.dir='auto';b.title=n;return b};box.classList.toggle('tall',now.length>2);
   head.replaceChildren(...(now.length?[...now.map(b=>who(b.name)),el('small','',now.length>1?'Birthdays today':'Birthday today')]:[el('b','','No birthdays today')]));
   $('#next ul').replaceChildren(...later.map(b=>{const li=el('li'),n=el('b','',b.name);n.dir='auto';li.append(n,el('span','',b.day===tomorrow?'Tomorrow':new Date(b.day+'T12:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','')));return li}))};

@@ -40,7 +40,8 @@ const tables = (db) => db.batch([
   db.prepare("CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, token TEXT UNIQUE, name TEXT, place TEXT, since INTEGER, seen INTEGER)"),
   db.prepare("CREATE TABLE IF NOT EXISTS misses (ip TEXT, at INTEGER)"),
   db.prepare("CREATE TABLE IF NOT EXISTS tiles (pos INTEGER PRIMARY KEY, name TEXT, note TEXT, url TEXT, icon TEXT, color TEXT, size TEXT)"),
-  db.prepare("CREATE TABLE IF NOT EXISTS birthdays (day TEXT, name TEXT, PRIMARY KEY (day, name))"),
+  db.prepare("CREATE TABLE IF NOT EXISTS born (source TEXT, day TEXT, name TEXT, PRIMARY KEY (source, day, name))"),
+  db.prepare("CREATE TABLE IF NOT EXISTS pair (id INTEGER PRIMARY KEY CHECK (id = 1), hash TEXT, until INTEGER)"),
   db.prepare("CREATE TABLE IF NOT EXISTS links (name TEXT PRIMARY KEY, url TEXT)"),
 ]);
 let ready;
@@ -66,12 +67,31 @@ async function tooMany(db, ip) {
 }
 const miss = (db, ip) => db.prepare("INSERT INTO misses VALUES (?, ?)").bind(ip, now()).run();
 
+// One whole list for each source: [["12-25", "Name"], ...]
+async function saveBirthdays(db, source, list) {
+  if (!Array.isArray(list) || !list.length || list.length > 500 || !list.every((x) => Array.isArray(x) && /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(x[0]) && typeof x[1] === "string" && x[1].trim() && x[1].length <= 80)) return json({ error: "That is not a list of birthdays." }, 400);
+  const add = db.prepare("INSERT OR IGNORE INTO born VALUES (?, ?, ?)");
+  await db.batch([db.prepare("DELETE FROM born WHERE source = ?").bind(source), ...list.map((x) => add.bind(source, x[0], x[1].trim()))]);
+  return json({ ok: true });
+}
+// The daily script in the owner's Google account. It makes its own key; the first key to arrive while pairing is open is the one kept.
+async function fromScript(req, db) {
+  const ip = req.headers.get("cf-connecting-ip") || "", key = req.headers.get("x-key");
+  if (await tooMany(db, ip)) return json({ error: "Too many tries." }, 429);
+  const hash = isKey(key) ? await sha(key) : "";
+  if (hash) await db.prepare("UPDATE pair SET hash = ? WHERE hash IS NULL AND until > ?").bind(hash, now()).run();
+  const kept = await db.prepare("SELECT hash FROM pair").first();
+  if (!hash || !kept?.hash || !same(kept.hash, hash)) { await miss(db, ip); return json({ error: "Not allowed." }, 403); }
+  return saveBirthdays(db, "google", (await req.json().catch(() => ({})))?.list);
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), db = env.DB, path = url.pathname;
     try { await (ready ||= tables(db)); } catch (e) { ready = null; throw e; }
 
     if (req.method === "POST") {
+      if (path === "/api/birthdays" && req.headers.has("x-key")) return fromScript(req, db);
       if (req.headers.get("origin") !== url.origin) return json({ error: "Not allowed." }, 403);
       const b = await req.json().catch(() => ({})) || {};
       const ip = req.headers.get("cf-connecting-ip") || "";
@@ -97,13 +117,10 @@ export default {
         await db.prepare("DELETE FROM devices WHERE id = ?").bind(String(b.id || "")).run();
         return json({ ok: true }, 200, b.id === me.id ? cookie("", 0) : {});
       }
-      // The whole birthday list at once: [["12-25", "Name"], ...]
       if (path === "/api/birthdays") {
-        const list = b.list;
-        if (!Array.isArray(list) || !list.length || list.length > 500 || !list.every((x) => Array.isArray(x) && /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(x[0]) && typeof x[1] === "string" && x[1].trim() && x[1].length <= 80)) return json({ error: "That is not a list of birthdays." }, 400);
-        const add = db.prepare("INSERT OR IGNORE INTO birthdays VALUES (?, ?)");
-        await db.batch([db.prepare("DELETE FROM birthdays"), ...list.map((x) => add.bind(x[0], x[1].trim()))]);
-        return json({ ok: true });
+        // Opens 15 minutes in which the daily script may introduce itself. An earlier script stops working.
+        if (b.pair) { await db.prepare("INSERT OR REPLACE INTO pair VALUES (1, NULL, ?)").bind(now() + 900).run(); return json({ ok: true }); }
+        return saveBirthdays(db, b.source === "phone" ? "phone" : "google", b.list);
       }
       if (path === "/api/calendar") {
         if (b.remove) { await db.prepare("DELETE FROM links WHERE name = ?").bind(String(b.remove)).run(); return json({ ok: true }); }
@@ -132,7 +149,7 @@ export default {
       return json(results.map((d) => ({ ...d, me: d.id === me.id })));
     }
     if (path === "/api/tiles") return json((await db.prepare("SELECT * FROM tiles ORDER BY pos").all()).results);
-    if (path === "/api/birthdays") return json((await db.prepare("SELECT day, name FROM birthdays ORDER BY day, name").all()).results);
+    if (path === "/api/birthdays") return json((await db.prepare("SELECT DISTINCT day, name FROM born ORDER BY day, name").all()).results);
     if (path === "/api/calendars") return json((await db.prepare("SELECT name, url FROM links ORDER BY rowid").all()).results.map((c) => ({ id: c.name, kind: kind(c.url), country: country(c.url) })));
     if (path === "/api/calendar") {
       const saved = await db.prepare("SELECT url FROM links WHERE name = ?").bind(url.searchParams.get("id") || "calendar").first();
