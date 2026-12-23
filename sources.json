@@ -140,6 +140,39 @@
    ]
   },
   {
+   "id": "uk",
+   "title": "United Kingdom",
+   "tab": "UK",
+   "lang": "en",
+   "max": 5,
+   "sources": [
+    {
+     "name": "BBC",
+     "feeds": [
+      "https://feeds.bbci.co.uk/news/uk/rss.xml"
+     ]
+    },
+    {
+     "name": "Sky News",
+     "feeds": [
+      "https://feeds.skynews.com/feeds/rss/uk.xml"
+     ]
+    },
+    {
+     "name": "The Guardian",
+     "feeds": [
+      "https://www.theguardian.com/uk-news/rss"
+     ]
+    },
+    {
+     "name": "The Independent",
+     "feeds": [
+      "https://www.independent.co.uk/news/uk/rss"
+     ]
+    }
+   ]
+  },
+  {
    "id": "us",
    "title": "United States",
    "tab": "US",
@@ -180,39 +213,6 @@
      "name": "ABC News",
      "feeds": [
       "https://abcnews.go.com/abcnews/usheadlines"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "uk",
-   "title": "United Kingdom",
-   "tab": "UK",
-   "lang": "en",
-   "max": 5,
-   "sources": [
-    {
-     "name": "BBC",
-     "feeds": [
-      "https://feeds.bbci.co.uk/news/uk/rss.xml"
-     ]
-    },
-    {
-     "name": "Sky News",
-     "feeds": [
-      "https://feeds.skynews.com/feeds/rss/uk.xml"
-     ]
-    },
-    {
-     "name": "The Guardian",
-     "feeds": [
-      "https://www.theguardian.com/uk-news/rss"
-     ]
-    },
-    {
-     "name": "The Independent",
-     "feeds": [
-      "https://www.independent.co.uk/news/uk/rss"
      ]
     }
    ]

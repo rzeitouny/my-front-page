@@ -58,7 +58,7 @@ def render(data, status, now, shorten, logos, live):
     titles = {s["id"]: s["tab"] or s["title"] for s in data}
     rows = "".join(f'<li><bdi>{e(s["src"])}</bdi> ({e(titles[s["sec"]])}): ' + ("working" if not s["err"] else (f'not answering, last read {clock(s["ok"])}' if s["ok"] else "not answering")) + "</li>" for s in status)
     # On a wide screen each block is a column, so a section is never cut in two.
-    blocks = "\n".join('<div class="g">' + "\n".join(secs.pop(k) for k in g if k in secs) + "</div>" for g in (("world", "arab"), ("us", "uk"), tuple(s["id"] for s in data)))
+    blocks = "\n".join('<div class="g">' + "\n".join(secs.pop(k) for k in g if k in secs) + "</div>" for g in (("world", "arab"), ("uk", "us"), tuple(s["id"] for s in data)))
     out = (Path(__file__).parent / "template.html").read_text("utf-8")
     for a, b in (("%SECTIONS%", blocks), ("%NAV%", "".join(nav)), ("%LIVE%", json.dumps(live, ensure_ascii=False).replace("<", "\\u003c")), ("%SOURCES%", rows), ("%STAMP%", str(int(now))), ("%CLOCK%", clock(now))):
         out = out.replace(a, b)
