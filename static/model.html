@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>My front page</title>
+<title>Beiti</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon.png">
 <style>
@@ -13,13 +13,14 @@
 body{margin:0;color:var(--ink);background:var(--page);font:15px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid #0071e3;outline-offset:2px}
 .screen{--side:max(20px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));max-width:1240px;margin:auto;padding:calc(28px + env(safe-area-inset-top,0px)) var(--side) calc(32px + env(safe-area-inset-bottom,0px))}
-h1{font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-.01em}h1 span{display:inline-block;color:var(--soft)}
-/* The row to go into: one picture for each part of the news */
-#shelf{display:flex;gap:10px;margin:22px calc(var(--side)*-1) 28px;padding:4px var(--side);overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:var(--side);scrollbar-width:none}#shelf::-webkit-scrollbar{display:none}
-#shelf a{flex:none;width:92px;scroll-snap-align:start;text-align:center;font-size:14px;font-weight:600;border-radius:18px}#shelf img,#shelf i{display:block;width:76px;height:76px;margin:0 auto 8px;object-fit:cover;border-radius:50%;background:var(--line);transition:transform .25s}
+/* Signed-in devices on the left, the name in the middle, today on the right. On a phone the name gets its own line. */
+#top{display:grid;grid-template:"left date" "name name"/1fr auto;align-items:center;gap:14px 16px;margin-bottom:20px}#left{grid-area:left}#date{grid-area:date;justify-self:end}h1{grid-area:name;justify-self:center}
+h1{display:flex;align-items:baseline;gap:12px;font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.025em}h1 span{font-size:.72em;font-weight:500;letter-spacing:0;color:var(--lebanon)}
+#date{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.25;color:var(--soft)}#date b{font-size:46px;line-height:1;font-weight:300;letter-spacing:-.04em;color:var(--ink);font-variant-numeric:tabular-nums}#date strong{display:block;font-weight:600;color:light-dark(#c4283a,#ff8a93)}
 /* Widgets in the iPad sizes: small square, medium rectangle, large square */
-main{container-type:inline-size}#bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}#bar p{color:var(--soft)}
-#edit{margin-inline-start:auto;border:0;border-radius:22px;min-height:44px;padding:0 18px;font-weight:600;background:var(--card);box-shadow:var(--lift)}
+main{container-type:inline-size}#foot{display:flex;margin-top:16px}#bar{display:flex;align-items:center;gap:14px;margin-inline-start:auto}#bar p{color:var(--soft)}
+.editing #bar{position:fixed;z-index:9;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;translate:-50%;width:max-content;max-width:calc(100vw - 32px);padding:8px 8px 8px 20px;border-radius:30px;background:var(--card);box-shadow:0 8px 30px #00000040}.editing .screen{padding-bottom:110px}.editing #edit{background:#0071e3;color:#fff;box-shadow:none}
+#edit{flex:none;border:0;border-radius:22px;min-height:44px;padding:0 18px;font-weight:600;background:var(--card);box-shadow:var(--lift)}
 #grid{--n:2;--g:14px;--u:calc((100cqw - (var(--n) - 1)*var(--g))/var(--n));display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-auto-rows:var(--u);grid-auto-flow:dense;gap:var(--g)}
 .box{position:relative;border-radius:22px;background:var(--card);box-shadow:var(--lift);overflow:hidden}.medium,.large{grid-column:span 2}.large{grid-row:span 2}
 .tile a{display:flex;flex-direction:column;height:100%;padding:16px;border-radius:22px}.tile svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -27,7 +28,7 @@ main{container-type:inline-size}#bar{display:flex;align-items:center;justify-con
 .tile .go{position:absolute;right:12px;bottom:12px;width:30px;height:30px;padding:7px;border-radius:50%;background:var(--line)}.tile.large h2{font-size:24px}
 .fill{background:var(--c);color:#fff}.fill p{color:#fff}.fill .icon,.tile.fill .go{background:#ffffff33}
 /* News widget */
-#places{max-width:194px;border-radius:22px;background:var(--card);box-shadow:var(--lift)}
+#places{position:relative;width:194px;max-width:100%;border-radius:22px;background:var(--card);box-shadow:var(--lift)}
 #news{display:flex;flex-direction:column}
 #news header{flex:none;display:flex;align-items:center;justify-content:space-between;padding:2px 18px 0}#news h2{font-size:19px;line-height:1.2;font-weight:700}#news header a{min-height:40px;display:flex;align-items:center;color:var(--soft);font-size:14px}
 .w{position:relative;flex:1;min-height:0}.w+.w::before{content:"";position:absolute;top:0;inset-inline:18px;height:1px;background:var(--line);z-index:1}
@@ -45,40 +46,37 @@ main{container-type:inline-size}#bar{display:flex;align-items:center;justify-con
 .dots .step{width:44px;display:grid;place-items:center;color:var(--soft)}.dots .step::before{content:"";width:8px;height:8px;border:solid;border-width:2px 2px 0 0;transform:rotate(45deg)}.dots .back::before{transform:rotate(-135deg)}[dir=rtl] .dots .step::before{transform:rotate(-135deg)}[dir=rtl] .dots .back::before{transform:rotate(45deg)}
 @media(hover:hover){.dots button:hover{color:var(--ink)}.dots .dot:hover::before{opacity:1}}
 .wait{padding:36px 18px;color:var(--soft)}
-@media(hover:hover){#shelf a:hover :is(img,i){transform:scale(1.05)}}
 /* Moving things around */
 .tools{display:none;position:absolute;inset:0;z-index:3;touch-action:none;cursor:grab;border-radius:inherit;background:light-dark(#ffffff66,#00000066)}.editing .tools{display:block}
 .editing .box{animation:j .26s ease-in-out infinite alternate}.editing .box:nth-child(even){animation-delay:.12s}@keyframes j{from{transform:rotate(-.4deg)}to{transform:rotate(.4deg)}}
 .tools button{position:absolute;bottom:8px;border:0;border-radius:22px;width:44px;height:44px;background:var(--ink);color:var(--page);font-size:16px;font-weight:600}.tools .up{left:8px}.tools .dn{left:56px}.tools .sz{right:8px}
 .box.lift{animation:none!important;opacity:.6;outline:3px solid #0071e3}
 /* Where this page is signed in (only on the private address) */
-#places{margin-top:16px;font-size:14px}#places[open]{max-width:400px}#places b,#places summary span{display:block;line-height:1.3}#places summary>div{flex:1}#places summary span{font-size:13px}
+#places{font-size:14px}#places b,#places summary span{display:block;line-height:1.3}#places summary>div{flex:1}#places summary span{font-size:13px}
 #places summary{display:flex;gap:10px;align-items:center;min-height:56px;padding:0 16px;cursor:pointer;border-radius:26px;list-style:none}#places summary::-webkit-details-marker{display:none}#places summary span{flex:1;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#places summary::after{content:"";width:8px;height:8px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-4px}#places[open] summary::after{transform:rotate(225deg);margin-top:4px}
-#places ul{list-style:none;margin:0;padding:0 18px 8px}#places li{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}#places li div{flex:1}#places li p{font-weight:600;overflow-wrap:anywhere}#places small{font-size:13px;color:var(--soft)}
-#places button{min-height:44px;padding:0 14px;border:0;border-radius:14px;font-size:14px;font-weight:600;background:light-dark(#f0f1f3,#2c2e31);color:light-dark(#a01525,#ff9aa4)}#places>p{padding:0 18px 12px;color:light-dark(#a01525,#ff9aa4)}#places>p:empty{display:none}
+#places .list{position:absolute;z-index:8;top:calc(100% + 8px);left:0;width:min(360px,calc(100vw - 40px));border-radius:22px;background:var(--card);box-shadow:0 8px 30px #00000033}#places ul{list-style:none;margin:0;padding:6px 18px}#places li+li{border-top:1px solid var(--line)}#places li{display:flex;align-items:center;gap:12px;padding:8px 0}#places li div{flex:1}#places li p{font-weight:600;overflow-wrap:anywhere}#places small{font-size:13px;color:var(--soft)}
+#places button{min-height:44px;padding:0 14px;border:0;border-radius:14px;font-size:14px;font-weight:600;background:light-dark(#f0f1f3,#2c2e31);color:light-dark(#a01525,#ff9aa4)}#places .list>p{padding:0 18px 12px;color:light-dark(#a01525,#ff9aa4)}#places .list>p:empty{display:none}
 [hidden]{display:none!important}
 @media(min-width:700px){#grid{--n:4;--g:18px}}@media(min-width:1000px){#grid{--n:6}}
-@media(min-width:760px){.screen{padding-top:40px}h1{font-size:40px}#shelf{gap:18px;margin-block:28px 36px}#shelf a{width:108px}#shelf img,#shelf i{width:92px;height:92px}}
+@media(min-width:760px){.screen{padding-top:28px}#top{grid-template:"left name date"/1fr auto 1fr;margin-bottom:22px}h1{font-size:46px}#date{gap:14px;font-size:17px}#date b{font-size:64px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="screen">
-<h1>My front page. <span id="date"></span></h1>
-<nav id="shelf" aria-label="Go into the news"></nav>
-<main><div id="bar" hidden><p id="help" hidden>Drag a widget to move it. Tap S, M or L to change its size.</p><button id="edit" type="button" aria-pressed="false">Edit</button></div>
-<div id="grid"><section id="news" class="box large" aria-label="News"><header><h2>News</h2><a href="https://rzeitouny.github.io/my-front-page/">Open all</a></header>
+<header id="top"><div id="left"><details id="places" hidden><summary><div><b>Signed in on</b><span></span></div></summary><div class="list"><ul></ul><p role="status"></p></div></details></div><h1>Beiti <span lang="ar" dir="rtl">بيتي</span></h1><time id="date"></time></header>
+<main><div id="grid"><section id="news" class="box large" aria-label="News"><header><h2>News</h2><a href="https://rzeitouny.github.io/my-front-page/">Open all</a></header>
 <section class="w news" id="lebanon" lang="ar" dir="rtl" style="--c:var(--lebanon)"><h3>لبنان</h3><p class="wait">…</p></section>
 <section class="w news" id="uk" style="--c:var(--uk)"><h3>United Kingdom</h3><p class="wait">Loading the news</p></section>
 <section class="w news" id="us" style="--c:var(--us)"><h3>United States</h3><p class="wait">Loading the news</p></section>
 </section></div></main>
-<details id="places" hidden><summary><div><b>Signed in on</b><span></span></div></summary><ul></ul><p role="status"></p></details>
+<div id="foot"><div id="bar" hidden><p id="help" hidden>Drag a widget to move it. Tap S, M or L to change its size.</p><button id="edit" type="button" aria-pressed="false">Edit</button></div></div>
 </div>
 <script>
 {const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)');
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const today=()=>{$('#date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/London'})+'.'};today();
-const PRIVATE=location.hostname.endsWith('.workers.dev')||location.port==='8801',SITE='https://rzeitouny.github.io/my-front-page/',EVERY=8000,REST=15000;let stamp=0,editing=false;
+const today=()=>{const f=o=>new Date().toLocaleDateString('en-GB',{...o,timeZone:'Europe/London'}),d=el('div');d.append(el('strong','',f({weekday:'long'})),f({month:'long'}));$('#date').replaceChildren(el('b','',f({day:'numeric'})),d)};today();
+const PRIVATE=location.hostname.endsWith('.workers.dev')||location.port==='8801',EVERY=8000,REST=15000;let stamp=0,editing=false;
 const ago=(t,ar)=>{const m=Math.max(1,Math.round((Date.now()/1000-t)/60));return m<60?m+(ar?' د':' min'):m<1440?Math.round(m/60)+(ar?' س':' hr'):Math.round(m/1440)+(ar?' ي':' d')};
 
 // One sliding widget. It loops through the stories the news page has already collected.
@@ -114,8 +112,6 @@ addEventListener('resize',()=>news.forEach(n=>n.track&&n.go(n.at(),'instant')));
 const load=async()=>{const v=+await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text();if(!(v>stamp))return;
   const d=new DOMParser().parseFromString(await(await fetch('index.html?'+v,{cache:'no-store'})).text(),'text/html');
   for(const n of news){const items=$$(`#${n.box.id}>ul>li`,d).map(l=>({link:$(':scope>a',l)?.href,title:$('h3',l)?.textContent,src:$('.logo',l)?.alt||$('.src b',l)?.textContent||'',logo:$('.logo',l)?.src,pic:$('.pic',l)?.src,time:+$('time',l)?.dataset.t})).filter(i=>/^https?:/.test(i.link)&&i.title);if(items.length)n.fill(items)}
-  const parts=[['lebanon','لبنان'],['uk','UK'],['us','US'],['world','World'],['arab','Arab world'],['israel','Israel']].filter(([id])=>$('#'+id+'>ul',d));
-  $('#shelf').replaceChildren(...parts.map(([id,name])=>{const a=el('a'),src=$('#'+id+' .pic',d)?.src;a.href=SITE+'#'+id;const p=src?new Image():el('i');if(src){p.alt='';p.referrerPolicy='no-referrer';p.onerror=()=>p.replaceWith(el('i'));p.src=src}a.append(p,name);return a}));
   stamp=v};
 const quiet=()=>{if(document.hidden||editing)return;today();$$('time[data-t]').forEach(t=>{t.textContent=ago(+t.dataset.t,t.closest('[lang=ar]'))});load().catch(()=>{if(!stamp)$$('.wait').forEach(w=>{w.textContent=w.closest('[lang=ar]')?'تعذّر تحميل الأخبار':'The news did not load. Reopen the page to try again.'})})};
 quiet();setInterval(quiet,60000);document.addEventListener('visibilitychange',quiet);
