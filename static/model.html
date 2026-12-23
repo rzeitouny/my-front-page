@@ -17,36 +17,27 @@ body{margin:0;color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,sy
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 4px 14px;color:light-dark(#10283a,#fff)}
 header p{font-size:15px;font-weight:500}h1{font-size:30px;line-height:1.1}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#edit{border:0;border-radius:22px;min-height:44px;padding:0 18px;font-weight:600;background:light-dark(#ffffffb8,#ffffff26)}
 :focus-visible{outline:3px solid #d3283a;outline-offset:2px}
-#grid{display:grid;gap:16px}
-.w{position:relative;height:172px;border-radius:26px;background:var(--card);overflow:hidden;box-shadow:0 1px 2px #0000001a,0 8px 24px #0000001a}
-.w>h2{position:absolute;top:13px;inset-inline:18px;font-size:17px;line-height:22px;font-weight:700;color:var(--c)}
+#news,#places{border-radius:26px;background:var(--card);box-shadow:0 1px 2px #0000001a,0 8px 24px #0000001a}
+#news{overflow:hidden}#news>header{align-items:center;margin:0;padding:12px 18px 4px;color:inherit}#news h2{font-size:24px;line-height:1.2}#news>header a{min-height:44px;display:flex;align-items:center;color:var(--soft);font-size:15px;font-weight:500;text-decoration:none}
+.w{position:relative;height:164px}.w+.w::before{content:"";position:absolute;top:0;inset-inline:18px;height:1px;background:var(--line);z-index:1}
+.w>h3{position:absolute;top:11px;inset-inline:18px;font-size:16px;line-height:22px;font-weight:700;color:var(--c)}
 .track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.track::-webkit-scrollbar{display:none}
-.track a{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;gap:14px;height:100%;padding:42px 18px 26px;color:inherit;text-decoration:none}
-.pic{order:1;width:104px;height:104px;object-fit:cover;border-radius:14px;flex:none;background:var(--line)}
+.track a{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;gap:14px;height:100%;padding:38px 18px 26px;color:inherit;text-decoration:none}
+.pic{order:1;width:100px;height:100px;object-fit:cover;border-radius:14px;flex:none;background:var(--line)}
 .track a>div{flex:1;display:flex;flex-direction:column;gap:6px}
 .src{display:flex;align-items:center;gap:7px;font-size:13px;line-height:22px;color:var(--soft)}.src span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.src time{white-space:nowrap}.src time::before{content:"· "}
 .logo{width:22px;height:22px;border-radius:6px;object-fit:contain;background:#fff;box-shadow:0 0 0 1px var(--line);flex:none}
-.track h3{font-size:17px;line-height:1.26;font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}[lang=ar] .track h3{font-size:16px;line-height:1.5}
-.big{height:372px}.big .track a{flex-direction:column;gap:12px}.big .pic{order:-1;width:100%;height:0;flex:1}.big .track a>div{flex:none}
-.big .track a:not(:has(.pic)) h3{font-size:24px;-webkit-line-clamp:6}
-@media(min-width:700px){h1{font-size:38px}.w{height:196px}.big{height:460px}.pic{width:128px;height:128px}.track h3,[lang=ar] .track h3{font-size:20px}}
+.track h4{margin:0;font-size:17px;line-height:1.26;font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}[lang=ar] .track h4{font-size:16px;line-height:1.5}
+@media(min-width:700px){h1{font-size:38px}#news h2{font-size:28px}.w{height:192px}.pic{width:128px;height:128px}.track h4,[lang=ar] .track h4{font-size:20px}}
 .dots{position:absolute;bottom:10px;inset-inline:0;display:flex;justify-content:center;gap:6px;pointer-events:none}.dots i{width:6px;height:6px;border-radius:3px;background:var(--soft);opacity:.35;transition:width .25s,opacity .25s}.dots i.on{width:16px;opacity:1;background:var(--c)}
-.wait{padding:46px 18px;color:var(--soft)}
+.wait{padding:42px 18px;color:var(--soft)}
 /* Where this page is signed in (only on the private address) */
-#places{margin-top:16px;border-radius:22px;background:var(--card);box-shadow:0 1px 2px #0000001a,0 8px 24px #0000001a;font-size:15px}
-#places summary{display:flex;gap:10px;align-items:center;min-height:48px;padding:0 18px;cursor:pointer;border-radius:22px;list-style:none}#places summary::-webkit-details-marker{display:none}#places summary span{flex:1;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#places summary::after{content:"";width:8px;height:8px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-4px}#places[open] summary::after{transform:rotate(225deg);margin-top:4px}
+#places{margin-top:16px;font-size:15px}
+#places summary{display:flex;gap:10px;align-items:center;min-height:52px;padding:0 18px;cursor:pointer;border-radius:26px;list-style:none}#places summary::-webkit-details-marker{display:none}#places summary span{flex:1;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#places summary::after{content:"";width:8px;height:8px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-4px}#places[open] summary::after{transform:rotate(225deg);margin-top:4px}
 #places ul{list-style:none;margin:0;padding:0 18px 8px}#places li{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}#places li div{flex:1}#places li p{font-weight:600;overflow-wrap:anywhere}#places small{font-size:13px;color:var(--soft)}
 #places button{min-height:44px;padding:0 14px;border:0;border-radius:14px;font-size:14px;font-weight:600;background:light-dark(#f0f1f3,#2c2e31);color:light-dark(#a01525,#ff9aa4)}#places>p{padding:0 18px 12px;color:light-dark(#a01525,#ff9aa4)}#places>p:empty{display:none}
-/* Moving things around */
-.tools{display:none;position:absolute;inset:0;z-index:3;touch-action:none;cursor:grab;background:light-dark(#ffffff4d,#0000004d)}
-.editing .tools{display:block}.editing .w{animation:j .28s ease-in-out infinite alternate}.editing .w:nth-child(even){animation-delay:.12s}
-@keyframes j{from{transform:rotate(-.35deg)}to{transform:rotate(.35deg)}}
-.tools button{position:absolute;bottom:8px;border:0;border-radius:18px;height:44px;min-width:44px;padding:0 12px;background:var(--ink);color:var(--card);font-size:14px;font-weight:600}
-.tools .up{right:124px}.tools .dn{right:72px}.tools .sz{right:8px}
-.w.lift{animation:none!important;opacity:.55;outline:3px solid var(--ink)}
-#help{margin:0 4px 12px;font-size:15px;font-weight:500;color:light-dark(#10283a,#fff)}[hidden]{display:none!important}
+[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -57,34 +48,33 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 <g class="d"><path fill="url(#b)" d="M0 0h400v800H0z"/><circle cx="300" cy="150" r="24" fill="#e9eef0"/><path fill="#26435a" d="M0 520c50-50 80-20 120-62s70-28 110 10 90-30 170 22v320H0z"/><path fill="#1b3446" d="M0 590c60-36 100-6 150-34s110-44 160-6 60 8 90 0v260H0z"/><path fill="#122635" d="M0 672c70-30 130 14 200-14s130-34 200 2v150H0z"/><path fill="#0b1a26" d="M0 742c90-22 150 16 230-4s120-14 170 2v70H0z"/></g>
 </svg>
 <div class="screen">
-<header><div><p id="date"></p><h1>My front page</h1></div><button id="edit" type="button" aria-pressed="false">Move</button></header>
-<p id="help" hidden>Drag a widget to move it. Tap Size to make it bigger or smaller.</p>
-<main id="grid">
-<section class="w news" id="lebanon" lang="ar" dir="rtl" style="--c:var(--lebanon)"><h2>لبنان</h2><p class="wait">…</p></section>
-<section class="w news" id="uk" style="--c:var(--uk)"><h2>United Kingdom</h2><p class="wait">Loading the news</p></section>
-<section class="w news" id="us" style="--c:var(--us)"><h2>United States</h2><p class="wait">Loading the news</p></section>
-</main>
+<header><div><p id="date"></p><h1>My front page</h1></div></header>
+<main><section id="news" aria-label="News"><header><h2>News</h2><a href="https://rzeitouny.github.io/my-front-page/">Open all</a></header>
+<section class="w news" id="lebanon" lang="ar" dir="rtl" style="--c:var(--lebanon)"><h3>لبنان</h3><p class="wait">…</p></section>
+<section class="w news" id="uk" style="--c:var(--uk)"><h3>United Kingdom</h3><p class="wait">Loading the news</p></section>
+<section class="w news" id="us" style="--c:var(--us)"><h3>United States</h3><p class="wait">Loading the news</p></section>
+</section></main>
 <details id="places" hidden><summary><b>Signed in on</b><span></span></summary><ul></ul><p role="status"></p></details>
 </div>
 <script>
-{const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],grid=$('#grid'),calm=matchMedia('(prefers-reduced-motion:reduce)');
+{const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)');
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const today=()=>{$('#date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/London'})};today();
-const EVERY=8000,REST=15000;let editing=false,stamp=0;
+const EVERY=8000,REST=15000;let stamp=0;
 const ago=(t,ar)=>{const m=Math.max(1,Math.round((Date.now()/1000-t)/60));return m<60?m+(ar?' د':' min'):m<1440?Math.round(m/60)+(ar?' س':' hr'):Math.round(m/1440)+(ar?' ي':' d')};
 
 // One sliding widget. It loops through the stories the news page has already collected.
 class News{
   constructor(box,offset){this.box=box;this.ar=box.lang==='ar';this.next=Date.now()+EVERY+offset;this.items=[]}
-  fill(items){const cur=this.items[this.at()]?.link;this.items=items;const tools=$('.tools',this.box),head=$('h2',this.box);
+  fill(items){const cur=this.items[this.at()]?.link;this.items=items;const head=$('h3',this.box);
     this.track=el('div','track');this.track.tabIndex=0;
     this.track.append(...items.map(i=>{const a=el('a'),d=el('div'),s=el('p','src');a.href=i.link;
       if(i.pic){const p=new Image();p.className='pic';p.alt='';p.referrerPolicy='no-referrer';p.onerror=()=>p.remove();p.src=i.pic;a.append(p)}
       if(i.logo){const g=new Image();g.className='logo';g.alt='';g.referrerPolicy='no-referrer';g.onerror=()=>g.remove();g.src=i.logo;s.append(g)}s.append(el('span','',i.src));
       if(i.time){const t=el('time','',ago(i.time,this.ar));t.dataset.t=i.time;s.append(t)}
-      d.append(s,el('h3','',i.title));a.append(d);return a}));
+      d.append(s,el('h4','',i.title));a.append(d);return a}));
     this.dots=el('div','dots');this.dots.append(...items.map(()=>el('i')));
-    this.box.replaceChildren(head,this.track,this.dots,...(tools?[tools]:[]));
+    this.box.replaceChildren(head,this.track,this.dots);
     this.go(Math.max(0,items.findIndex(i=>i.link===cur)),'instant');this.mark();
     this.track.addEventListener('scroll',()=>this.mark(),{passive:true});
     const rest=()=>{this.next=Date.now()+REST};
@@ -93,7 +83,7 @@ class News{
   at(){return this.track?.clientWidth?Math.round(Math.abs(this.track.scrollLeft)/this.track.clientWidth):0}
   go(n,behavior='smooth'){this.track.scrollTo({left:n*this.track.clientWidth*(this.ar?-1:1),behavior})}
   mark(){const n=this.at();[...this.dots.children].forEach((d,i)=>d.classList.toggle('on',i===n))}
-  tick(){if(!this.track||this.items.length<2||calm.matches||editing||document.hidden||this.over||Date.now()<this.next)return;this.next=Date.now()+EVERY;
+  tick(){if(!this.track||this.items.length<2||calm.matches||document.hidden||this.over||Date.now()<this.next)return;this.next=Date.now()+EVERY;
     const n=this.at()+1;if(n<this.items.length)this.go(n);else this.track.animate([{opacity:1},{opacity:0}],250).finished.then(()=>{this.go(0,'instant');this.track.animate([{opacity:0},{opacity:1}],250)}).catch(()=>{})}
 }
 const news=$$('.news').map((b,i)=>new News(b,i*2600));
@@ -103,7 +93,7 @@ const load=async()=>{const v=+await(await fetch('version.txt?'+Date.now(),{cache
   const d=new DOMParser().parseFromString(await(await fetch('index.html?'+v,{cache:'no-store'})).text(),'text/html');
   for(const n of news){const items=$$(`#${n.box.id}>ul>li`,d).map(l=>({link:$(':scope>a',l)?.href,title:$('h3',l)?.textContent,src:$('.logo',l)?.alt||$('.src b',l)?.textContent||'',logo:$('.logo',l)?.src,pic:$('.pic',l)?.src,time:+$('time',l)?.dataset.t})).filter(i=>/^https?:/.test(i.link)&&i.title);if(items.length)n.fill(items)}
   stamp=v};
-const quiet=()=>{if(document.hidden||editing)return;today();$$('time[data-t]').forEach(t=>{t.textContent=ago(+t.dataset.t,t.closest('[lang=ar]'))});load().catch(()=>{if(!stamp)$$('.wait').forEach(w=>{w.textContent=w.closest('[lang=ar]')?'تعذّر تحميل الأخبار':'The news did not load. Reopen the page to try again.'})})};
+const quiet=()=>{if(document.hidden)return;today();$$('time[data-t]').forEach(t=>{t.textContent=ago(+t.dataset.t,t.closest('[lang=ar]'))});load().catch(()=>{if(!stamp)$$('.wait').forEach(w=>{w.textContent=w.closest('[lang=ar]')?'تعذّر تحميل الأخبار':'The news did not load. Reopen the page to try again.'})})};
 quiet();setInterval(quiet,60000);document.addEventListener('visibilitychange',quiet);
 
 // Where this page is signed in. The private address answers this; the public site has no sign-in.
@@ -116,20 +106,7 @@ if(location.hostname.endsWith('.workers.dev')||location.hostname==='127.0.0.1'){
         note.textContent='';try{const r=await fetch('/api/remove',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:d.id})});if(!r.ok)throw 0;d.me?location.reload():await show()}catch{note.textContent='That did not work. Try again.'}});
       li.append(t,b);return li}));box.hidden=false};
   show().catch(()=>{});box.addEventListener('toggle',()=>box.open&&show().catch(()=>{}))}
-
-// Moving and resizing. The arrangement is remembered on this device only.
-const KEY='front-page-model',save=()=>{try{localStorage.setItem(KEY,JSON.stringify($$('.w').map(w=>[w.id,w.classList.contains('big')])))}catch{}};
-try{for(const[id,s]of JSON.parse(localStorage.getItem(KEY)||'[]')){const w=document.getElementById(id);if(w?.classList.contains('w')){grid.append(w);w.classList.toggle('big',s)}}}catch{}
-$$('.w').forEach(w=>{const t=el('div','tools'),b=(c,x,l,f)=>{const k=el('button',c,x);k.type='button';k.setAttribute('aria-label',l);k.addEventListener('click',f);t.append(k)};
-  b('up','↑','Move earlier',()=>{w.previousElementSibling?.before(w);save()});b('dn','↓','Move later',()=>{w.nextElementSibling?.after(w);save()});
-  b('sz','Size','Change size',()=>{w.classList.toggle('big');save()});
-  t.addEventListener('pointerdown',e=>{if(e.target!==t)return;e.preventDefault();w.classList.add('lift');let y=e.clientY,x=e.clientX,on=true;
-    const move=e=>{x=e.clientX;y=e.clientY;const o=document.elementsFromPoint(x,y).map(n=>n.closest?.('.w')).find(n=>n&&n!==w);if(!o||o===last)return;last=o;const a=$$('.w');a.indexOf(o)>a.indexOf(w)?o.after(w):o.before(w)};let last=null;
-    const edge=()=>{if(!on)return;const s=y<70?-8:y>innerHeight-70?8:0;if(s){scrollBy({top:s,behavior:'instant'});last=null}requestAnimationFrame(edge)};edge();
-    const end=()=>{on=false;w.classList.remove('lift');removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);save()};
-    addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end)});
-  w.append(t)});
-$('#edit').addEventListener('click',()=>{editing=!editing;document.body.classList.toggle('editing',editing);$('#edit').textContent=editing?'Done':'Move';$('#edit').setAttribute('aria-pressed',editing);$('#help').hidden=!editing;news.forEach((n,i)=>{n.next=Date.now()+EVERY+i*2600;n.track&&n.go(n.at(),'instant')});if(!editing)quiet()})}
+}
 </script>
 </body>
 </html>
