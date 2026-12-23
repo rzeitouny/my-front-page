@@ -17,8 +17,8 @@ UA = "Mozilla/5.0 (compatible; my-front-page/1.0; personal news reader; +https:/
 
 # Left out: sport, celebrity, lifestyle, quizzes, live TV and routine notices.
 SKIP_URL = re.compile(r"/(sports?|football|soccer|cricket|tennis|entertainment|celebrit\w*|lifestyle|life-?style|style|fashion|beauty|food|recipes?|travel|horoscopes?|games?|puzzles?|tv-and-radio|tv-radio|music|film|movies?|culture|archaeology|arts?|obituar\w*|podcasts?|audio|gallery|galleries|picture-show|weather|shopping|deals|variety|odd-news)(/|$)", re.I)
-SKIP_EN = re.compile(r"\b(horoscope|quiz|crossword|wordle|recipe|red carpet|box office|premier league|world cup|nfl|nba|celebrity|reality tv|love island|strictly|bake off|transfer news|gift guide|best deals|full transcript|in pictures|the papers|photos? of the|week in pictures|lottery|evening news$|your pictures)\b", re.I)
-SKIP_AR = re.compile(r"(أبراج|الأبراج|برجك|فنان|الفنانة|مسلسل|ملكة جمال|كأس العالم|الدوري|مباراة|كرة القدم|كرة السلة|وصفة|إطلالة|حالة الطقس|الطقس|بث مباشر|مواكبة مباشرة|نشرة الأخبار|نشرة الاخبار|النشرة المسائية|مقدمة النشرة|مقدمات نشرات|أسعار المحروقات|تدابير سير|حركة المرور|لوتو|يانصيب|عناوين الصحف|أسرار الصحف)")
+SKIP_EN = re.compile(r"\b(horoscope|quiz|crossword|wordle|recipe|red carpet|box office|premier league|world cup|nfl|nba|celebrity|reality tv|love island|strictly|bake off|transfer news|gift guide|best deals|full transcript|in pictures|the papers|photos? of the|week in pictures|lottery|evening news$|your pictures|oscars?|hollywood|grammys?|raves?|actor|actress|singer|movie star)\b", re.I)
+SKIP_AR = re.compile(r"(أبراج|الأبراج|برجك|فنان|الفنانة|مسلسل|ملكة جمال|كأس العالم|الدوري|مباراة|كرة القدم|كرة السلة|وصفة|إطلالة|طقس|بث مباشر|مواكبة مباشرة|نشرة الأخبار|نشرة الاخبار|النشرة المسائية|مقدمة النشرة|مقدمات نشرات|أسعار المحروقات|تدابير سير|حركة المرور|لوتو|يانصيب|عناوين الصحف|أسرار الصحف)")
 WEIGHTY = re.compile(r"\b(war|ceasefire|truce|strikes?|missiles?|nuclear|sanctions?|election|parliament|congress|senate|supreme court|president|prime minister|government|budget|economy|inflation|interest rates?|bank of england|nhs|killed|dead|deaths|invasion|treaty|summit|protests?|resigns?|indicted|charged|verdict|ruling|emergency|earthquake|hurricane|flood|attack|troops|army|police|court|bill|tax|energy|strike)\b", re.I)
 WEIGHTY_AR = re.compile(r"(الحوثي|البرلمان|وزير|محكمة|هدنة|نفط|انفجار|زلزال|مقتل|قصف|اتفاق|قمة|رئيس|الرئيس|حكومة|الحكومة|مجلس النواب|مجلس الوزراء|الجيش|غارة|غارات|إسرائيل|حزب الله|اليونيفيل|وقف إطلاق النار|انسحاب|المرفأ|القرار الاتهامي|القضاء|المجلس العدلي|موازنة|مصرف لبنان|المصارف|الودائع|انتخابات|صندوق النقد|سلاح|قتيل|شهيد|جرحى|توقيف|عقوبات|الجنوب)")
 EXCL = re.compile(r"^\W*(exclusive|خاص|حصري)\b|\bexclusive:|معلومات ?[\"“«]?(mtv|النهار|lbci|الجديد)|\bخاص (موقع )?[\"“«]?(mtv|النهار|lbci|الجديد|الأخبار|نداء الوطن)", re.I)
@@ -161,6 +161,7 @@ def read_feed(url, depth=0):
                         it["img"], best = web(c.get("url")), w
         if BLANK.search(it["img"]):
             it["img"] = ""
+        it["title"] = re.sub(r"\s+\|\s+[^|]{3,25}$", "", it["title"])
         if it["link"] and (it["title"] or kind == "urlset"):
             items.append(it)
     return items
@@ -179,6 +180,7 @@ def tidy(t):
     t = re.sub(r"#(LBCINews|LBCI_News|lebanon24|aljadeed\w*|mtv\w*|news)(https?)?", " ", t, flags=re.I).replace("#", "")
     t = re.sub(r"\S*://\S+|[\U0001F000-\U0001FAFF\u2600-\u27bf\ufe0f]|\bvia\b|(January|February|March|April|May|June|July|August|September|October|November|December) \d+, \d{4}", " ", t)
     t = re.sub(r"\s+", " ", t).replace("_", " ").strip(" |-:")
+    t = re.sub(r"\s*(الجديد )?أخبار الجديد( لبنان)?$|(?<=لبنان) لبنان$", "", t)
     if t.count('"') == 1:
         t = t.replace('"', "").strip()
     return t if len(t) <= 150 else t[:150].rsplit(" ", 1)[0] + "…"
@@ -316,12 +318,19 @@ def pick(sec, items, taken):
     return chosen
 
 
+def speaker(t):
+    """Who a "Name: quote" headline quotes, or nothing."""
+    m = re.match(r"([^:]{3,40}):", t)
+    who = re.sub(r"[^\w\s]", " ", m[1]).split() if m else []
+    return "" if not who or re.search(r"معلومات|مراسل|مصدر|مصادر|لبنان|الجديد|MTV|LBCI|الوكالة|ديبايت|نيوز|عاجل|بيان|الجيش", m[1]) else re.sub("^و?ال", "", who[0])
+
+
 def latest(sec, items, stories):
     """The running list: newest first, only what matters and is not already a main story."""
     conf = sec.get("latest")
     if not conf:
         return []
-    out, seen, count, guests = [], [words(s["title"]) for s in stories], {}, set()
+    out, seen, count, guests, quoted = [], [words(s["title"]) for s in stories], {}, set(), {}
     for i in sorted((i for i in items if i["time"] and useful(i, sec)), key=lambda i: -i["time"]):
         w = words(i["title"])
         weighty = (WEIGHTY_AR if sec["lang"] == "ar" else WEIGHTY).search(i["title"])
@@ -332,9 +341,14 @@ def latest(sec, items, stories):
             continue
         if guest:
             guests.add(guest[1])
+        who = speaker(i["title"])
+        if who and quoted.get(who, 0) >= 2:  # two lines from one speech are enough
+            continue
         if count.get(i["src"], 0) >= conf["per_source"] or any(same(w, x) for x in seen):
             continue
         seen.append(w)
+        if who:
+            quoted[who] = quoted.get(who, 0) + 1
         count[i["src"]] = count.get(i["src"], 0) + 1
         out.append({k: i[k] for k in ("title", "link", "time", "src")})
         out[-1]["title"] = re.sub(r"^" + re.escape(i["src"]) + r"\s*[:：-]\s*", "", i["title"])  # the logo already says who
@@ -382,7 +396,7 @@ def fill(story, name=""):
             meta.setdefault(k[1].lower(), v[1] or v[2] or "")
     pic = web(meta.get("og:image") or meta.get("twitter:image"), url)
     story["img"] = story["img"] or ("" if BLANK.search(pic) else pic)
-    story["title"] = story["title"] or clean(meta.get("og:title", ""))
+    story["title"] = re.sub(r"\s+\|\s+[^|]{3,25}$", "", story["title"] or clean(meta.get("og:title", "")))
     story["time"] = story["time"] or when(meta.get("article:published_time"))
     if len(clean(story["desc"])) < 40:
         story["desc"] = meta.get("og:description") or meta.get("description") or ""
