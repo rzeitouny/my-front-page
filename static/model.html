@@ -17,7 +17,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:po
 #top{max-width:1240px;margin:auto;padding:14px var(--side);display:grid;grid-template:"left date" "name name"/1fr auto;align-items:center;gap:10px 16px}#left{grid-area:left}#now{grid-area:date;justify-self:end}h1{grid-area:name;justify-self:center}
 /* بيتي is drawn from the Amiri font and Beiti from Marcellus (SIL Open Font License); the roof makes the word a house */
 #band{background:var(--card);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}h1{display:flex;align-items:center;gap:12px}h1 svg{display:block;fill:currentColor}#mark{height:78px;color:var(--lebanon)}#word{height:30px;margin-top:14px}
-#now{display:flex;flex-direction:column;align-items:flex-end;gap:2px}#clock{font-size:17px;line-height:1.2;font-weight:500;font-variant-numeric:tabular-nums}#clock i{font-style:normal;color:var(--soft)}
+#now{display:flex;flex-direction:column;align-items:flex-end;gap:2px}#clock{font-size:17px;line-height:1.2;font-weight:500;font-variant-numeric:tabular-nums}#clock i{font-style:normal;color:var(--soft)}#clock{white-space:nowrap}#clock small{font-size:.5em;font-weight:600;letter-spacing:0}
 #date{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.25;color:var(--soft)}#date b{font-size:46px;line-height:1;font-weight:300;letter-spacing:-.04em;color:var(--ink);font-variant-numeric:tabular-nums}#date strong{display:block;font-weight:600;color:light-dark(#c4283a,#ff8a93)}
 /* Widgets in the iPad sizes: small square, medium rectangle, large square */
 main{container-type:inline-size}#foot{display:flex;margin-top:16px}#bar{display:flex;align-items:center;gap:14px;margin-inline-start:auto}#bar p{color:var(--soft)}
@@ -32,7 +32,7 @@ main{container-type:inline-size}#foot{display:flex;margin-top:16px}#bar{display:
 /* Calendar widget once it shows real appointments */
 .tile.cal a{padding:14px 16px}.cal .icon,.cal .go,.cal a>p{display:none}.cal h2{margin:0 0 6px;font-size:15px;color:light-dark(var(--c),color-mix(in srgb,var(--c),#fff 40%))}.cal ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.cal li{display:none;line-height:1.25}
 .cal li:nth-child(-n+3){display:block}.cal li b{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cal li span{font-size:12.5px;color:var(--soft)}
-.cal:is(.medium,.large) li{grid-template-columns:104px 1fr;gap:8px;align-items:baseline}.cal:is(.medium,.large) li span{order:-1}.cal.medium li:nth-child(-n+4),.cal.large li{display:grid}
+.cal:is(.medium,.large) li{grid-template-columns:128px 1fr;gap:8px;align-items:baseline}.cal:is(.medium,.large) li span{order:-1}.cal.medium li:nth-child(-n+4),.cal.large li{display:grid}
 @container(max-width:460px){.cal.small li:nth-child(3){display:none}}
 .tile .ask{position:absolute;left:12px;right:12px;bottom:10px;min-height:44px;border:0;border-radius:14px;background:var(--line);font-size:14px;font-weight:600}.asking .go,.asking a>p{display:none}.asking h2{margin:10px 0 0}
 dialog{width:min(480px,calc(100vw - 32px));padding:24px;border:0;border-radius:26px;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}dialog::backdrop{background:#0006}dialog h2{font-size:22px}dialog ol{margin:12px 0 16px;padding-inline-start:22px}dialog li{margin:6px 0}dialog li a{color:light-dark(#0066cc,#4da3ff);text-decoration:underline}
@@ -93,7 +93,7 @@ dialog menu{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin
 {const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)');
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const today=()=>{const f=o=>new Date().toLocaleDateString('en-GB',{...o,timeZone:'Europe/London'}),d=el('div');d.append(el('strong','',f({weekday:'long'})),f({month:'long'}));$('#date').replaceChildren(el('b','',f({day:'numeric'})),d)};today();
-const tick=()=>{const[h,m,s]=new Date().toLocaleTimeString('en-GB',{timeZone:'Europe/London'}).split(':');$('#clock').replaceChildren(h+':'+m,el('i','',':'+s));setTimeout(tick,1000-Date.now()%1000+5)};tick();
+const tick=()=>{const[h,m,s,p]=new Date().toLocaleTimeString('en-US',{timeZone:'Europe/London'}).split(/[:\s]/);$('#clock').replaceChildren(h+':'+m,el('i','',':'+s),' ',el('small','',p));setTimeout(tick,1000-Date.now()%1000+5)};tick();
 const PRIVATE=location.hostname.endsWith('.workers.dev')||location.port==='8801',EVERY=8000,REST=15000;let stamp=0,editing=false;
 const ago=(t,ar)=>{const m=Math.max(1,Math.round((Date.now()/1000-t)/60));return m<60?m+(ar?' د':' min'):m<1440?Math.round(m/60)+(ar?' س':' hr'):Math.round(m/1440)+(ar?' ي':' d')};
 
@@ -174,7 +174,7 @@ const upcoming=async text=>{const{default:I}=await import('/ical.js'),root=new I
   const add=(item,s,e)=>{const v=item.component;if(v.getFirstPropertyValue('status')==='CANCELLED'||v.getAllProperties('attendee').some(a=>String(a.getFirstValue()).toLowerCase()==='mailto:'+me&&a.getParameter('partstat')==='DECLINED'))return;
     const title=item.summary||'Busy';
     if(s.isDate){const key=t=>t.year+'-'+two(t.month)+'-'+two(t.day),a=key(s),z=key(e);if(!(z>today||a>=today))return;const day=a<today?today:a;out.push({title,day,at:Date.parse(day+'T00:00Z')-1,when:''})}
-    else{const a=s.toJSDate(),z=e.toJSDate();if(!(+z>now||+a>=now)||+a>end)return;const on=+a<=now;out.push({title,day:on?today:dayKey(a),at:+a,when:on?'Now':a.toLocaleTimeString('en-GB',{...LONDON,hour:'2-digit',minute:'2-digit'})})}};
+    else{const a=s.toJSDate(),z=e.toJSDate();if(!(+z>now||+a>=now)||+a>end)return;const on=+a<=now;out.push({title,day:on?today:dayKey(a),at:+a,when:on?'Now':a.toLocaleTimeString('en-US',{...LONDON,hour:'numeric',minute:'2-digit'})})}};
   for(const{own,moved}of groups.values()){if(!own.length){for(const v of moved){const e=new I.Event(v,{exceptions:[]});add(e,e.startDate,e.endDate)}continue}
     for(const v of own)try{const e=new I.Event(v,{exceptions:moved});if(!e.isRecurring()){add(e,e.startDate,e.endDate);continue}
       const it=e.iterator();for(let t,i=0;i<20000&&(t=it.next())&&+t.toJSDate()<=end;i++){if(+t.toJSDate()<now-40*864e5)continue;const d=e.getOccurrenceDetails(t);add(d.item,d.startDate,d.endDate)}}catch{}}
