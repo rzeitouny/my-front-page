@@ -1,5 +1,5 @@
 // A front page behind a sign-in. One person, any number of devices.
-// Needs a D1 database bound as DB. SETUP is the fingerprint of the one-time code used to choose the password.
+// Needs a D1 database bound as DB. The widgets other than News are rows in its table tiles. SETUP is the fingerprint of the one-time code used to choose the password.
 const SITE = "https://rzeitouny.github.io/my-front-page/";
 const SETUP = "78e5684ecf4db61cdac0f9094d91b1c2141d13e5c5b34e216705c53090d189e7";
 const FILES = { "/": "model.html", "/index.html": "index.html", "/version.txt": "version.txt" };
@@ -24,6 +24,7 @@ const tables = (db) => db.batch([
   db.prepare("CREATE TABLE IF NOT EXISTS owner (id INTEGER PRIMARY KEY CHECK (id = 1), name TEXT, salt TEXT, key TEXT)"),
   db.prepare("CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, token TEXT UNIQUE, name TEXT, place TEXT, since INTEGER, seen INTEGER)"),
   db.prepare("CREATE TABLE IF NOT EXISTS misses (ip TEXT, at INTEGER)"),
+  db.prepare("CREATE TABLE IF NOT EXISTS tiles (pos INTEGER PRIMARY KEY, name TEXT, note TEXT, url TEXT, icon TEXT, color TEXT, size TEXT)"),
 ]);
 let ready;
 
@@ -93,6 +94,7 @@ export default {
       const { results } = await db.prepare("SELECT id, name, place, since, seen FROM devices ORDER BY seen DESC").all();
       return json(results.map((d) => ({ ...d, me: d.id === me.id })));
     }
+    if (path === "/api/tiles") return json((await db.prepare("SELECT * FROM tiles ORDER BY pos").all()).results);
     if (!Object.hasOwn(FILES, path)) return send("Not found", 404);
     const r = await fetch(SITE + FILES[path] + "?" + now());
     if (!r.ok) return send("The news page is not answering. Try again in a minute.", 502);
