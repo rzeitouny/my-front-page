@@ -3,9 +3,16 @@
 const SITE = "https://rzeitouny.github.io/my-front-page/";
 const SETUP = "78e5684ecf4db61cdac0f9094d91b1c2141d13e5c5b34e216705c53090d189e7";
 const FILES = { "/": "model.html", "/index.html": "index.html", "/version.txt": "version.txt", "/ical.js": "ical.js" };
-// The private, read-only address of a Google calendar. Nothing else is accepted, so the page can never be made to fetch another site.
-const ICAL = /^https:\/\/calendar\.google\.com\/calendar\/ical\/[^/?#\s]+\/private-[0-9a-f]+\/basic\.ics$/;
-const readCalendar = (link) => fetch(link, { redirect: "manual" });
+// Read-only calendar addresses: Google's secret address and iCloud's public link. Nothing else is accepted, so the page can never be made to fetch another site.
+const GOOGLE = /^https:\/\/calendar\.google\.com\/calendar\/ical\/[^/?#\s]+\/private-[0-9a-f]+\/basic\.ics$/;
+const ICLOUD = /^https:\/\/p\d+-(caldav|calendars)\.icloud\.com\/published\/2\/[\w-]+$/;
+const kind = (link) => GOOGLE.test(link) ? "Google" : ICLOUD.test(link) ? "iCloud" : null;
+async function readCalendar(link) {
+  let r = await fetch(link, { redirect: "manual" });
+  const next = r.status >= 300 && r.status < 400 && new URL(r.headers.get("location") || "", link).href;
+  if (next && kind(next)) r = await fetch(next, { redirect: "manual" });
+  return r;
+}
 const YEAR = 365 * 86400;
 const SAFE = {
   "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer",
@@ -85,11 +92,15 @@ export default {
         return json({ ok: true }, 200, b.id === me.id ? cookie("", 0) : {});
       }
       if (path === "/api/calendar") {
-        const link = String(b.url || "").trim();
-        if (!link) { await db.prepare("DELETE FROM links WHERE name = 'calendar'").run(); return json({ ok: true }); }
-        if (!ICAL.test(link)) return json({ error: "That is not the secret address. It starts with https://calendar.google.com/calendar/ical/ and ends with basic.ics." }, 400);
-        if (!(await readCalendar(link)).ok) return json({ error: "Google did not accept that address. Copy it again and try once more." }, 400);
-        await db.prepare("INSERT OR REPLACE INTO links VALUES ('calendar', ?)").bind(link).run();
+        if (b.remove) { await db.prepare("DELETE FROM links WHERE name = ?").bind(String(b.remove)).run(); return json({ ok: true }); }
+        const link = String(b.url || "").trim().replace(/^webcals?:/i, "https:");
+        if (!kind(link)) return json({ error: "That is not a Google secret address or an iCloud public link. Copy it again and try once more." }, 400);
+        const count = await db.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(url = ?), 0) AS had FROM links").bind(link).first();
+        if (count.had) return json({ error: "That calendar is already on your page." }, 400);
+        if (count.n >= 8) return json({ error: "You can add up to 8 calendars. Remove one first." }, 400);
+        const r = await readCalendar(link).catch(() => null);
+        if (!r?.ok) return json({ error: kind(link) + " did not accept that link. Copy it again and try once more." }, 400);
+        await db.prepare("INSERT INTO links VALUES (?, ?)").bind("calendar-" + random().slice(0, 12), link).run();
         return json({ ok: true });
       }
       return json({ error: "Not found." }, 404);
@@ -107,11 +118,12 @@ export default {
       return json(results.map((d) => ({ ...d, me: d.id === me.id })));
     }
     if (path === "/api/tiles") return json((await db.prepare("SELECT * FROM tiles ORDER BY pos").all()).results);
+    if (path === "/api/calendars") return json((await db.prepare("SELECT name, url FROM links ORDER BY rowid").all()).results.map((c) => ({ id: c.name, kind: kind(c.url) })));
     if (path === "/api/calendar") {
-      const saved = await db.prepare("SELECT url FROM links WHERE name = 'calendar'").first();
+      const saved = await db.prepare("SELECT url FROM links WHERE name = ?").bind(url.searchParams.get("id") || "calendar").first();
       if (!saved) return send(null, 204);
       const r = await readCalendar(saved.url);
-      return r.ok ? send(r.body, 200, { "content-type": "text/calendar; charset=utf-8" }) : json({ error: "Google Calendar did not answer." }, 502);
+      return r.ok ? send(r.body, 200, { "content-type": "text/calendar; charset=utf-8" }) : json({ error: "The calendar did not answer." }, 502);
     }
     if (!Object.hasOwn(FILES, path)) return send("Not found", 404);
     const r = await fetch(SITE + FILES[path] + "?" + now());
