@@ -1,0 +1,123 @@
+{
+ "quizzes": [
+  {
+   "week": "2026-12-21",
+   "opens": "2026-12-23T00:00:00+00:00",
+   "closes": "2026-12-26T00:00:00+00:00",
+   "questions": [
+    {
+     "topic": "Science",
+     "q": "Which Christmas plant now holds the world record for the largest genome ever assembled?",
+     "options": [
+      "Holly",
+      "Poinsettia",
+      "Mistletoe",
+      "Norway spruce"
+     ],
+     "right": 2,
+     "why": "Mistletoe has more than 30 times as much DNA as you do. A single cell holds about 60 metres of it. The old record belonged to a lungfish.",
+     "source": "University of Exeter",
+     "link": "https://news.exeter.ac.uk/uncategorized/mistletoe-genome-claims-guinness-world-records-title/"
+    },
+    {
+     "topic": "World",
+     "q": "Kenya declared itself free of Ebola this week. What did it have to get through first?",
+     "options": [
+      "42 days with no new cases",
+      "A vaccine for every adult in the area",
+      "A full year of closed borders",
+      "100 clear tests in every hospital"
+     ],
+     "right": 0,
+     "why": "Ebola can take up to 21 days to show itself, so the rule is to wait twice that long. The outbreak was nine cases, all traced back to the first one.",
+     "source": "BBC",
+     "link": "https://www.bbc.co.uk/news/articles/cqm22902kn23o"
+    },
+    {
+     "topic": "Lebanon",
+     "q": "Lebanon's second airport, Qlayaat, sent off its first commercial flight on Wednesday. Where did it go?",
+     "options": [
+      "Istanbul",
+      "Larnaca",
+      "Dubai",
+      "Cairo"
+     ],
+     "right": 3,
+     "why": "The airport is in Akkar, near the Syrian border. The French army built it as an airstrip in the 1930s, and it is officially named after President René Mouawad.",
+     "source": "Arab News",
+     "link": "https://www.arabnews.pk/middle-east/lebanon-launches-inaugural-flight-from-countrys-second-airport-3010840"
+    },
+    {
+     "topic": "World",
+     "q": "Why did France move its 2027 presidential election a week earlier?",
+     "options": [
+      "To avoid the Easter holidays",
+      "The final round fell the day after May Day",
+      "To finish before the Cannes film festival",
+      "The president asked to leave early"
+     ],
+     "right": 1,
+     "why": "The final round was set for 2 May, right after the May Day marches. The two rounds are now on 11 and 25 April.",
+     "source": "The Connexion",
+     "link": "https://www.connexionfrance.com/news/french-presidential-election-2027-new-dates-confirmed/837601"
+    },
+    {
+     "topic": "United States",
+     "q": "The Trump administration agreed to sell a landmark near the White House to his library foundation. Whose headquarters is it?",
+     "options": [
+      "The Smithsonian",
+      "The World Bank",
+      "The American Red Cross",
+      "National Geographic"
+     ],
+     "right": 2,
+     "why": "The price was $25m, while the city values the site at about $112m. The Red Cross has been there for over a century and says nobody asked it.",
+     "source": "Al Jazeera",
+     "link": "https://www.aljazeera.com/news/2026/12/23/why-sale-of-the-us-red-cross-building-to-trump-foundation-prompted-backlash"
+    },
+    {
+     "topic": "World",
+     "q": "Catherine Pollard was approved as caretaker head of the United Nations. Why was a caretaker needed?",
+     "options": [
+      "Countries could not agree on António Guterres's successor",
+      "António Guterres resigned over a scandal",
+      "The elected successor fell ill",
+      "The UN is moving out of New York"
+     ],
+     "right": 0,
+     "why": "After 11 informal votes, no candidate had the backing of all five permanent members of the Security Council. Guterres's term ends on 31 December.",
+     "source": "Al Jazeera",
+     "link": "https://aljazeera.com/news/2026/12/19/un-set-for-caretaker-leader-heres-what-we-know"
+    },
+    {
+     "topic": "United Kingdom",
+     "q": "A 12-year-old found something on a Suffolk beach and nearly threw it back into the sea. What was it?",
+     "options": [
+      "A Viking brooch",
+      "A mammoth's tooth",
+      "A Roman coin",
+      "A dinosaur's claw"
+     ],
+     "right": 1,
+     "why": "Jess Davey's find is about 700,000 years old and came from a steppe mammoth around 13 feet tall. It is staying on a shelf at home.",
+     "source": "The Daily Beast",
+     "link": "https://www.thedailybeast.com/schoolgirl-12-admits-she-nearly-threw-ancient-fossil-treasure-into-sea"
+    },
+    {
+     "topic": "Lebanon",
+     "q": "Which former prime minister is among the 50-plus people accused in the Beirut port blast indictment?",
+     "options": [
+      "Najib Mikati",
+      "Saad Hariri",
+      "Tammam Salam",
+      "Hassan Diab"
+     ],
+     "right": 3,
+     "why": "Diab was prime minister when the port exploded in August 2020. He has denied being responsible. Judge Tarek Bitar wrote the indictment.",
+     "source": "Al-Monitor",
+     "link": "https://www.al-monitor.com/originals/2026/12/beirut-blast-indictment-accuses-former-pm-diab-over-50-officials-murder"
+    }
+   ]
+  }
+ ]
+}

@@ -593,6 +593,13 @@ def main():
         v.insert(0, v.pop(n)) if v else None
     for sec in conf["sections"]:
         data.append({**sec, "stories": chosen[sec["id"]], "news": latest(sec, pools.get(sec["id"], []), chosen[sec["id"]])})
+    # The weekly quiz asks only about stories that were on the page, so the last eight days of them are kept.
+    week = {k: v for k, v in old.get("week", {}).items() if NOW - v["last"] < 8 * 86400}
+    for sec, stories in chosen.items():
+        for c in stories:
+            w = week.setdefault(c["link"], {"first": int(NOW), "updates": 0})
+            w.update(sec=sec, src=c["src"], title=c["title"], desc=shorten(c["desc"] or "", c["title"], 240), last=int(NOW), updates=w["updates"] + 1)
+    state["week"] = week
     from page import render
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "index.html").write_text(render(data, status, NOW, shorten, shown, live_rules(conf, shown)), "utf-8")
