@@ -649,11 +649,14 @@ def prices(old):
         return c["meta"]["regularMarketTime"], round(last / pence, 4), line
 
     def in_pounds(days):
-        """Yahoo's silver prices from before 30 March 2026 are dollars marked as pounds. A day that matches ISLN, the same fund in dollars, is changed into pounds."""
-        day = lambda t: (t + 3600) // 86400
+        """Yahoo's silver prices from before 30 March 2026 are dollars marked as pounds. If they still match ISLN, the same fund in dollars, they are changed into pounds."""
+        day, switch = lambda t: (t + 3600) // 86400, 1774828800
         dollars, rate = ({day(t): x for t, x in chart(s, "range=1y&interval=1d")[2]} for s in ("ISLN.L", "GBPUSD=X"))
-        near = lambda m, d: next((m[d - i] for i in range(5) if d - i in m), None)
-        return [[t, round(x / near(rate, day(t)), 4) if abs(x / near(dollars, day(t)) - 1) < 0.08 else x] for t, x in days if near(rate, day(t)) and near(dollars, day(t))]
+        gaps = sorted(x / dollars[day(t)] for t, x in days if t < switch and day(t) in dollars)
+        if not gaps or abs(gaps[len(gaps) // 2] - 1) > 0.08:
+            return days
+        near = lambda d: next(rate[d - i] for i in range(-5, 6) if d - i in rate)
+        return [[t, round(x / near(day(t)), 4) if t < switch else x] for t, x in days]
 
     def one(f):
         try:
