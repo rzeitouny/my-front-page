@@ -131,6 +131,8 @@ section.box.watch{color:inherit;background:var(--card);aspect-ratio:auto;max-hei
 #bday .ribbon{position:absolute;top:0;right:0;width:46px;height:46px;stroke:none;pointer-events:none;overflow:visible}#bday.large .ribbon{width:72px;height:72px}#bday .loose{transform-origin:30px 0;transition:transform .9s cubic-bezier(.3,1.6,.5,1)}@media(hover:hover){#bday:hover .loose{transform:rotate(9deg)}}@container(max-width:460px){#bday .ribbon{width:38px;height:38px}}
 /* Cameras: green when up to date, amber when late, red when an update failed, always with the words */
 .cams header p::before{content:"";display:inline-block;width:8px;height:8px;margin-inline-end:6px;border-radius:50%;background:var(--good)}.cams .late p::before{background:light-dark(#a35200,#ffb340)}.cams .failed p{color:var(--bad)}.cams .failed p::before{background:var(--bad)}.cams .idle p::before{display:none}
+/* Something new in a story the page already had */
+.news .fresh{font-size:13px;font-weight:700;color:var(--accent)}
 /* One good story a day, at the very bottom */
 #good{border-radius:18px;overflow:hidden;align-self:start;background:var(--card)}#good a{display:block}#good h2{padding:14px 16px 12px}#good img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}#good div{padding:2px 16px 16px}#good img+div{padding-top:14px}#good{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400'/%3E%3C/svg%3E");--b:light-dark(#a35200,#ffc46b)}#good h3{font:700 20px/1.25 var(--brand);text-wrap:balance}#good p{margin-top:6px;font-size:16px;line-height:1.45}#good small{display:block;margin-top:10px;font-size:13px;color:var(--soft)}@media(hover:hover){#good a:hover h3{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}}
 /* A small yellow IMDb badge; the space around it can be tapped too */
@@ -193,7 +195,7 @@ class News{
     this.track.append(...items.map(i=>{const a=el('a'),d=el('div'),s=el('p','src');a.href=i.link;
       if(i.pic){const p=new Image();p.className='pic';p.alt='';p.referrerPolicy='no-referrer';p.onerror=()=>p.remove();p.src=i.pic;a.append(p)}
       if(i.logo){const g=new Image();g.className='logo';g.alt=g.title=i.src;g.referrerPolicy='no-referrer';g.onerror=()=>g.replaceWith(el('span','',i.src));g.src=i.logo;s.append(g)}if(!i.logo)s.append(el('span','',i.src));
-      if(i.time){const t=el('time','',ago(i.time,this.ar));t.dataset.t=i.time;s.append(t)}
+      if(i.fresh)s.append(el('b','fresh',i.fresh));if(i.time){const t=el('time','',ago(i.time,this.ar));t.dataset.t=i.time;s.append(t)}
       const h=el('h4','',i.title);h.dir='auto';d.append(s,h);a.append(d);return a}));
     this.dots=el('div','dots');
     const press=(c,label,to)=>{const b=el('button',c);b.type='button';b.setAttribute('aria-label',label);b.addEventListener('click',()=>{this.next=Date.now()+REST;this.show(to())});return b},A=this.ar;
@@ -217,7 +219,7 @@ setInterval(()=>news.forEach(n=>n.tick()),250);
 addEventListener('resize',()=>news.forEach(n=>n.track&&n.go(n.at(),'instant')));
 const load=async()=>{const v=+await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text();if(!(v>stamp))return;
   const d=new DOMParser().parseFromString(await(await fetch('index.html?'+v,{cache:'no-store'})).text(),'text/html');
-  for(const n of news){const items=$$(`#${n.box.id}>ul>li`,d).map(l=>({link:$(':scope>a',l)?.href,title:$('h3',l)?.textContent,src:$('.logo',l)?.alt||$('.src b',l)?.textContent||'',logo:$('.logo',l)?.src,pic:$('.pic',l)?.src,time:+$('time',l)?.dataset.t})).filter(i=>/^https?:/.test(i.link)&&i.title);if(items.length)n.fill(items)}
+  for(const n of news){const items=$$(`#${n.box.id}>ul>li`,d).map(l=>({link:$(':scope>a',l)?.href,title:$('h3',l)?.textContent,src:$('.logo',l)?.alt||$('.src b',l)?.textContent||'',logo:$('.logo',l)?.src,pic:$('.pic',l)?.src,time:+$('time',l)?.dataset.t,fresh:/^(Update|جديد)$/.test($('.src em',l)?.textContent)&&$('.src em',l).textContent})).filter(i=>/^https?:/.test(i.link)&&i.title);if(items.length)n.fill(items)}
   stamp=v};
 const quiet=()=>{if(document.hidden||editing)return;today();$$('time[data-t]').forEach(t=>{t.textContent=ago(+t.dataset.t,t.closest('[lang=ar]'))});load().catch(()=>{if(!stamp)$$('.wait').forEach(w=>{w.textContent=w.closest('[lang=ar]')?'تعذّر تحميل الأخبار':'The news did not load. Reopen the page to try again.'})})};
 quiet();setInterval(quiet,60000);document.addEventListener('visibilitychange',quiet);

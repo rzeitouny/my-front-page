@@ -3,7 +3,7 @@
 Runs on GitHub about every 20 to 25 minutes. Uses only what comes with Python, so there is
 nothing to update. To add or remove a news source, edit sources.json.
 """
-import concurrent.futures as cf, email.utils, gzip, html, json, os, re, struct, sys, time
+import concurrent.futures as cf, email.utils, gzip, html, json, math, os, re, struct, sys, time
 import urllib.parse, urllib.request, urllib.robotparser
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
@@ -17,12 +17,15 @@ UA = "Mozilla/5.0 (compatible; my-front-page/1.0; personal news reader; +https:/
 
 # Left out: sport, celebrity, lifestyle, quizzes, live TV and routine notices.
 SKIP_URL = re.compile(r"/(sports?|football|soccer|cricket|tennis|entertainment|celebrit\w*|lifestyle|life-?style|style|fashion|beauty|food|recipes?|travel|horoscopes?|games?|puzzles?|tv-and-radio|tv-radio|music|film|movies?|culture|archaeology|arts?|obituar\w*|podcasts?|audio|gallery|galleries|picture-show|weather|shopping|deals|variety|odd-news)(/|$)", re.I)
-SKIP_EN = re.compile(r"\b(horoscope|quiz|crossword|wordle|recipe|red carpet|box office|premier league|world cup|nfl|nba|celebrity|reality tv|love island|strictly|bake off|transfer news|gift guide|best deals|full transcript|in pictures|the papers|photos? of the|week in pictures|lottery|evening news$|your pictures|oscars?|hollywood|grammys?|raves?|actor|actress|singer|movie star)\b", re.I)
+SKIP_EN = re.compile(r"\b(horoscope|quiz|crossword|wordle|recipe|red carpet|box office|premier league|world cup|nfl|nba|mlb|nhl|celebrity|reality tv|love island|strictly|bake off|transfer news|gift guide|best deals|full transcript|in pictures|the papers|photos? of the|week in pictures|lottery|evening news$|your pictures|oscars?|hollywood|grammys?|raves?|actor|actress|singer|movie star)\b", re.I)
 SKIP_AR = re.compile(r"(أبراج|الأبراج|برجك|فنان|الفنانة|مسلسل|ملكة جمال|كأس العالم|الدوري|مباراة|كرة القدم|كرة السلة|وصفة|إطلالة|طقس|بث مباشر|مواكبة مباشرة|نشرة الأخبار|نشرة الاخبار|النشرة المسائية|مقدمة النشرة|مقدمات نشرات|أسعار المحروقات|تدابير سير|حركة المرور|لوتو|يانصيب|عناوين الصحف|أسرار الصحف)")
 WEIGHTY = re.compile(r"\b(war|ceasefire|truce|strikes?|missiles?|nuclear|sanctions?|election|parliament|congress|senate|supreme court|president|prime minister|government|budget|economy|inflation|interest rates?|bank of england|nhs|killed|dead|deaths|invasion|treaty|summit|protests?|resigns?|indicted|charged|verdict|ruling|emergency|earthquake|hurricane|flood|attack|troops|army|police|court|bill|tax|energy|strike)\b", re.I)
 WEIGHTY_AR = re.compile(r"(الحوثي|البرلمان|وزير|محكمة|هدنة|نفط|انفجار|زلزال|مقتل|قصف|اتفاق|قمة|رئيس|الرئيس|حكومة|الحكومة|مجلس النواب|مجلس الوزراء|الجيش|غارة|غارات|إسرائيل|حزب الله|اليونيفيل|وقف إطلاق النار|انسحاب|المرفأ|القرار الاتهامي|القضاء|المجلس العدلي|موازنة|مصرف لبنان|المصارف|الودائع|انتخابات|صندوق النقد|سلاح|قتيل|شهيد|جرحى|توقيف|عقوبات|الجنوب)")
 EXCL = re.compile(r"^\W*(exclusive|خاص|حصري)\b|\bexclusive:|معلومات ?[\"“«]?(mtv|النهار|lbci|الجديد)|\bخاص (موقع )?[\"“«]?(mtv|النهار|lbci|الجديد|الأخبار|نداء الوطن)", re.I)
 OPINION = re.compile(r"/(opinions?|commentisfree|voices|columnists?|رأي|آراء|كتاب-النهار)(/|$)", re.I)
+LIVE = re.compile(r"^\W*live\b|\blive( updates?| blog)?:|^[^:]{0,30}\blatest:|\bas it happened\b|\bnews bulletin\b|^\W*(مباشر|تغطية مباشرة)", re.I)
+LIVE_URL = re.compile(r"/(live|live-?blogs?|live-news|live-updates)(/|$)|[/-]live-(updates|blog)", re.I)
+ALIKE_ENOUGH = 0.3  # tried on the stories of 23 and 24 December 2026
 STOP = set("the a an of to in on for and or as at by with from is are was were be been has have had it its his her their he she they after before over into amid says say said will would could may new more than up out about who what why how not no but against us uk".split())
 STOP |= set("في من على إلى الى عن مع بعد قبل هل ما ماذا هذا هذه ذلك التي الذي أن ان إن لا لم لن قد كل بين حتى أو ثم عند خلال اليوم غدا أمس بالفيديو".split())
 
@@ -276,44 +279,126 @@ def same(a, b):
     return n >= 4 and n / min(len(a), len(b)) >= 0.4 or n >= 3 and n / min(len(a), len(b)) >= 0.5 or n >= 2 and n / len(a | b) >= 0.45
 
 
-def pick(sec, items, taken):
-    """Groups repeats, ranks the groups, then takes a different story per outlet."""
-    items = [i for i in items if useful(i, sec) and not i.get("channel")]  # channels only feed the running list
-    for i in items:
-        i["w"] = words(i["title"])
-    groups = []
+# The same people and things under another name, so outlets that word an event differently still meet.
+KIN = {"truce": "ceasefire", "russian": "russia", "ukrainian": "ukraine", "american": "america", "chinese": "china", "israeli": "israel", "lebanese": "lebanon",
+       "syrian": "syria", "iranian": "iran", "iraqi": "iraq", "yemeni": "yemen", "british": "britain", "french": "france", "german": "germany", "turkish": "turkey"}
+MAIN = 12 * 3600    # how long an event may stay among the main stories
+BURST = 3 * 3600    # five new words within this time are a development
+APART = 6 * 3600    # and the next development of the same event comes at least this much later
+ALIVE = 72 * 3600   # how long an event is remembered after it was last reported
+
+
+def terms(text):
+    return {KIN.get(w, w) for w in words(text)}
+
+
+def remember(old, items):
+    """Puts every article with the event it reports, among those of the last three days. An event keeps the time it was first
+    reported, whoever writes about it later. When something new happens in it, "update" says when."""
+    events = [ev for ev in old if NOW - ev["last"] < ALIVE]
+    home = {link: ev for ev in events for link in ev["links"]}
+    texts = [(terms(i["title"]), terms((i["desc"] or "")[:300])) for i in items]
+    count = {}
+    for t, d in texts + [(set(p["t"]), set(p["d"])) for ev in events for p in ev["parts"]]:
+        for w in t | d:
+            count[w] = count.get(w, 0) + 1
+    total = len(texts) + sum(len(ev["parts"]) for ev in events) + 1
+    rare = lambda w: math.log(total / count.get(w, 1))
+
+    def vector(t, d):
+        v = {w: ((w in t) + 0.5 * (w in d)) * rare(w) for w in t | d}
+        size = math.sqrt(sum(x * x for x in v.values())) or 1
+        return {w: x / size for w, x in v.items()}
+
+    for ev in events:
+        ev["v"] = [vector(set(p["t"]), set(p["d"])) for p in ev["parts"]]
+    for i, (t, d) in sorted(zip(items, texts), key=lambda x: (x[0]["time"] or NOW, x[0]["link"])):
+        at, ar = min(i["time"] or NOW, NOW), bool(re.search(r"[\u0600-\u06ff]", i["title"]))
+        ev = home.get(i["link"])
+        if ev is None:
+            v, best = vector(t, d), 0
+            for x in events:
+                if x["ar"] != ar:
+                    continue
+                near = [sum(n * u.get(w, 0) for w, n in v.items()) for u in x["v"]]
+                # Close to the first report, or to half of the others: one odd article must not pull a second event in.
+                if (near[0] >= ALIKE_ENOUGH or max(near) >= 0.5 or 2 * sum(n >= ALIKE_ENOUGH for n in near) >= len(near) > 1) and max(near) > best:
+                    ev, best = x, max(near)
+            if ev is None:
+                ev = {"first": at, "last": at, "ar": ar, "links": [], "parts": [], "said": {}, "v": []}
+                events.append(ev)
+            ev["first"], ev["last"] = min(ev["first"], at), max(ev["last"], at)
+            ev["links"].append(i["link"])
+            for w in t | d:
+                first, who = ev["said"].get(w, (at, []))
+                ev["said"][w] = (min(first, at), sorted({*who, i["src"]}))
+            if len(ev["parts"]) < 6:
+                ev["parts"].append({"t": sorted(t), "d": sorted(d)})
+                ev["v"].append(v)
+            home[i["link"]] = ev
+        i["ev"] = ev
+    for ev in events:
+        ev.pop("v")
+        # A burst of new words that outlets share means something happened. One outlet alone may only be choosing other words.
+        new = sorted(at for w, (at, who) in ev["said"].items() if len(who) > 1 and rare(w) > 3.5)
+        for n, at in enumerate(new[4:]):
+            if at - new[n] < BURST and new[n] - ev.get("update", ev["first"]) > APART:
+                ev["update"] = new[n]
+    return events
+
+
+def homes(sections, pools):
+    """The section where most outlets carry an event is the one that shows it."""
+    seen = {}
+    for sec in sections:
+        for i in pools.get(sec["id"], []):
+            if "ev" in i and useful(i, sec):
+                seen.setdefault(id(i["ev"]), {}).setdefault(sec["id"], set()).add(i["src"])
+    return {ev: {sec for sec, who in by.items() if len(who) == max(map(len, by.values()))} for ev, by in seen.items()}
+
+
+def pick(sec, items, taken, home):
+    """Ranks the events of the last twelve hours, then takes a different one per outlet."""
+    groups = {}
     for i in sorted(items, key=lambda i: i["pos"]):
-        if not i["w"]:
+        ev, link = i.get("ev"), urllib.parse.unquote(i["link"])
+        # Telegram channels only feed the running list. Columns and live pages are not news stories.
+        if not ev or not useful(i, sec) or OPINION.search(link) or LIVE_URL.search(link) or LIVE.search(i["title"]):
             continue
-        g = next((g for g in groups if any(same(i["w"], j["w"]) for j in g)), None)
-        g.append(i) if g else groups.append([i])
+        start = ev.get("update", ev["first"])
+        # After a development only the reports that came with it count, not the ones from before.
+        if NOW - start > MAIN or "update" in ev and (i["time"] or 0) < start or id(ev) in taken or sec["id"] not in home[id(ev)]:
+            continue
+        groups.setdefault(id(ev), []).append(i)
 
     def score(i, g):
-        hours = max(0, (NOW - (i["time"] or NOW - 6 * 3600)) / 3600)
+        hours = (NOW - i["ev"].get("update", i["ev"]["first"])) / 3600
         weighty = (WEIGHTY_AR if sec["lang"] == "ar" else WEIGHTY).findall(i["title"])
-        return (3.2 * (len({j["src"] for j in g}) - 1)       # several outlets carry it
+        several = len({j["src"] for j in g}) - 1
+        return (3.2 * min(several, 3)                         # several outlets carry it
                 + max(0, 3 - i["pos"] * 0.25)                 # how high the outlet placed it
                 + min(3, 1.3 * len(set(weighty)))             # hard news
-                + 3 * 0.5 ** (hours / (72 if (i.get("max_age") or 0) > 48 else 7))
+                + 6 * 0.5 ** (hours / 4)                      # a new event
+                + 2 * 0.5 ** ((NOW - (i["time"] or NOW)) / 10800)  # and its latest headline
                 + (1.5 if EXCL.search(i["title"]) else 0) + (0.8 if i["anchor"] else 0)
-                - (2 if OPINION.search(urllib.parse.unquote(i["link"])) else 0))
+                - (0 if weighty or several else 3)             # soft, and nobody else has it
+                - (3 if sec.get("about") and not re.search(sec["about"], i["title"], re.I) else 0))
 
-    ranked = sorted(((score(i, g), n, i, g) for n, g in enumerate(groups) for i in g), key=lambda x: (-x[0], x[2]["link"]))
+    ranked = sorted(((score(i, g), n, i, g) for n, g in groups.items() for i in g), key=lambda x: (-x[0], x[2]["link"]))
     # The outlets marked "anchor" in sources.json always get their best story in.
     ranked = [r for r in ranked if r[2] is next((x[2] for x in ranked if x[2]["src"] == r[2]["src"]), None) and r[2]["anchor"]] + ranked
-    chosen, used, count = [], set(), {}
+    chosen, count = [], {}
     for cap in range(1, sec.get("per_source", 2) + 1):
         for s, n, i, g in ranked:
             if len(chosen) >= sec["max"]:
                 break
-            if n in used or count.get(i["src"], 0) >= cap or any(same(i["w"], t) for t in taken):
+            if n in taken or count.get(i["src"], 0) >= cap:
                 continue
-            used.add(n)
-            taken.append(i["w"])
+            taken.add(n)
             count[i["src"]] = count.get(i["src"], 0) + 1
-            chosen.append({**{k: i[k] for k in ("title", "link", "desc", "img", "time", "src", "tag")}, "score": s,
-                           "also": sorted({j["src"] for j in g} - {i["src"]}), "excl": bool(EXCL.search(i["title"])) and len({j["src"] for j in g}) == 1,
-                           "opinion": bool(OPINION.search(urllib.parse.unquote(i["link"])))})
+            ev = i["ev"]
+            chosen.append({**{k: i[k] for k in ("title", "link", "desc", "img", "src", "tag")}, "time": ev.get("update", ev["first"]), "update": "update" in ev, "score": s,
+                           "also": sorted({j["src"] for j in g} - {i["src"]}), "excl": bool(EXCL.search(i["title"])) and len({j["src"] for j in g}) == 1})
     chosen.sort(key=lambda c: -c["score"])
     return chosen
 
@@ -568,10 +653,15 @@ def main():
         if logos.get(name, {}).get("w", 0) < 78:
             shown[name] = u
     state["icons2"] = logos
-    taken, data = [], []
+    taken, data = set(), []
     # Lebanon and Israel choose first, so World does not use up their stories.
     order = sorted(conf["sections"], key=lambda s: ["israel", "lebanon", "uk", "us", "arab", "world"].index(s["id"]) if s["id"] in ("israel", "lebanon", "uk", "us", "arab", "world") else 9)
-    chosen = {s["id"]: pick(s, pools.get(s["id"], []), taken) for s in order}
+    events = remember(old.get("events", []), [i for v in pools.values() for i in v if not i.get("channel")])
+    home = homes(conf["sections"], pools)
+    chosen = {s["id"]: pick(s, pools.get(s["id"], []), taken, home) for s in order}
+    for ev in events:
+        ev["first"], ev["last"] = int(ev["first"]), int(ev["last"])
+    state["events"] = events
     everything = [c for v in chosen.values() for c in v]
     if len(everything) < 5:
         sys.exit("Almost nothing could be read, so the page was left as it was.")

@@ -33,8 +33,8 @@ def running(sec, logos):
 
 def item(s, key, first, ar, logos, shorten):
     who = badge(s["src"], logos)
-    label = ("خاص" if ar else "Exclusive") if s["excl"] else ""
-    extra = " · ".join(x for x in (("رأي" if ar else "Opinion") if s["opinion"] else "", s["tag"]) if x)
+    label = ("جديد" if ar else "Update") if s["update"] else ("خاص" if ar else "Exclusive") if s["excl"] else ""
+    extra = s["tag"]
     pic = f'<img class="pic" src="{e(https(s["img"]))}" alt="" referrerpolicy="no-referrer"{"" if first else " loading=lazy"}>' if s["img"] else ""
     also = f'<small>{"أيضاً في" if ar else "Also in"} {e(("، " if ar else ", ").join(s["also"]))}</small>' if s["also"] else ""
     text = shorten(s["desc"] or "", s["title"])

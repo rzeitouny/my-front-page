@@ -362,6 +362,7 @@
    "lang": "en",
    "max": 7,
    "per_source": 2,
+   "about": "israel|gaza|hamas|hezbollah|houthi|\\biran|palestin|west bank|jerusalem|tel aviv|\\bidf\\b|settler|knesset|netanyahu|eisenkot|jew|antisemit|shin bet|mossad|lebanon|syria",
    "max_age_hours": 30,
    "sources": [
     {
