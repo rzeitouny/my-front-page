@@ -57,7 +57,7 @@ nav a{min-height:50px;display:grid;place-items:center;align-content:center;gap:4
 @media(min-width:1100px){main{grid-template-columns:repeat(3,1fr)}.g:last-child{display:block}#lebanon{border-top:0}}
 @media(min-width:1380px){main{grid-template-columns:repeat(4,1fr)}.g:last-child{display:contents}#lebanon,#israel{border-top:0;border-left:1px solid var(--line)}}
 @font-face{font-family:Nunito;font-weight:700;font-display:swap;src:url(nunito.woff2) format("woff2")}
-/* Opened from Beiti, the page wears Beiti's look: a color for each place, the device's own font, English labels, three columns on a computer */
+/* Opened from Beiti, the page wears Beiti's look: a color for each place, the device's own font, English labels, columns on a computer */
 #back[hidden],.wide,.beiti nav i{display:none}#back{justify-self:start;display:flex;align-items:center;gap:4px;min-height:44px;padding-right:12px;font-size:16px;font-weight:600}#back svg{width:20px;height:20px;margin-left:-6px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .beiti{--brand:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;--bg:light-dark(#fff,#101114);--bar-bg:light-dark(#fff,#1d1d1f);--ink:light-dark(#1d1d1f,#fff);--soft:light-dark(#62636b,#bcbdc6);--line:light-dark(#e2e2e8,#3d3e44);--gap:light-dark(#f5f5f7,#202125);--accent:light-dark(#b8401d,#ff9978);--red:light-dark(#b8401d,#c9502c);--world:light-dark(#245ac4,#8bb6ff);--uk:light-dark(#893576,#f2a6de);--us:light-dark(#a04708,#ffae69);--lebanon:light-dark(#006b54,#62dfb7);--israel:light-dark(#006a83,#7ad9f4);--bar:calc(56px + env(safe-area-inset-top,0px));scroll-padding-top:calc(var(--bar) + 4px)}
 .beiti :is(body,[lang=ar]){font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.beiti body{max-width:none;padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
@@ -68,7 +68,14 @@ nav a{min-height:50px;display:grid;place-items:center;align-content:center;gap:4
 .beiti nav{background:var(--bar-bg)}.beiti nav a{position:relative;min-height:56px}.beiti nav a.wide{--c:var(--world)}.beiti nav a[aria-current]{font-weight:600;color:var(--c)}.beiti nav a[aria-current]::before{content:"";position:absolute;top:0;left:50%;width:28px;height:3px;margin-left:-14px;border-radius:0 0 3px 3px;background:var(--c)}
 @media(min-width:760px){.beiti nav{display:grid}}
 @media(min-width:1024px){.beiti{--links:44px;scroll-padding-top:calc(var(--bar) + 52px)}.beiti body{padding-bottom:0}.beiti header{padding-inline:max(20px,calc(50% - 660px))}.beiti nav{inset:var(--bar) 0 auto;display:flex;justify-content:center;gap:8px;padding:0;border:0;border-bottom:1px solid var(--line)}.beiti nav a{min-height:44px;padding:0 14px;font-size:14px}.beiti nav a.wide{display:grid}.beiti nav a[aria-current]{font-weight:400}.beiti nav a[aria-current]::before{display:none}@media(hover:hover){.beiti nav a:hover{text-decoration:underline;text-underline-offset:4px}}
-.beiti main{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:24px;max-width:1360px;padding:56px 20px 24px}.beiti .col section{padding-inline:0}.beiti h2{position:static;margin-inline:0;padding-inline:0}}
+.beiti main{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:24px;max-width:1360px;padding:56px 20px 24px}.beiti #israel,.beiti nav a[href='#israel'],.beiti li[data-off]{display:none!important}.beiti nav a[aria-current]{color:inherit}.beiti nav a[href='#uk']{order:-2}.beiti nav a[href='#us']{order:-1}.beiti .from{color:var(--c);font-weight:600}.beiti .col section{padding-inline:0}.beiti h2{position:static;margin-inline:0;padding-inline:0}}
+/* Wide computers: four columns that share their rows, so story 2 sits level with story 2 next door. Below them, the Arab world across the full width */
+@media(min-width:1280px){.beiti header{padding-inline:max(20px,calc(50% - 700px))}.beiti main{max-width:1440px;gap:0 20px}.beiti .col{display:contents}.beiti section{padding-inline:0;padding-bottom:0}
+.beiti section:not(#arab){grid-row:1/span 9;display:grid;grid-template-rows:subgrid;align-content:start}.beiti section:not(#arab)>ul{display:contents}.beiti section>ul>li{align-content:start}
+.beiti section>ul>li:nth-child(1),.beiti section>.none{grid-row:2/span 2}.beiti section>ul>li:nth-child(2){grid-row:4}.beiti section>ul>li:nth-child(3){grid-row:5}.beiti section>ul>li:nth-child(4){grid-row:6}.beiti section>ul>li:nth-child(5){grid-row:7}.beiti section>ul>li:nth-child(6){grid-row:8}.beiti section>ul>li:nth-child(n+7){grid-row:9}
+.beiti #lebanon>.now{grid-row:2;align-self:start}.beiti #lebanon>.now~ul>li:nth-child(1),.beiti #lebanon>.now~.none{grid-row:3}.beiti #lebanon>ul h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.beiti #arab{grid-column:1/-1;grid-row:10;padding-top:28px}.beiti #arab>ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 20px}.beiti #arab>ul>li:nth-child(n){grid-row:auto;align-content:start}.beiti #arab>ul>li:nth-child(1){grid-area:1/1/span 3/span 2}.beiti #arab>ul>li:nth-child(-n+3){border-top:0}
+.beiti #arab .top:not(.small)>a{flex-direction:row;gap:20px}.beiti #arab .top:not(.small) .pic{width:calc(50% - 10px)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
@@ -90,15 +97,23 @@ main.addEventListener('click',ev=>{const b=ev.target.closest('button[aria-contro
 const bad=i=>{if(i.className==='logo'){const b=document.createElement('b');b.textContent=i.alt;i.replaceWith(b)}else i.remove()};
 const images=()=>main.querySelectorAll('img').forEach(i=>{if(i.complete&&!i.naturalWidth&&i.loading!=='lazy')bad(i);else i.addEventListener('error',()=>bad(i))});
 const ago=(t,ar)=>{const m=Math.max(1,Math.round((Date.now()/1000-t)/60)),f=new Intl.RelativeTimeFormat(ar?'ar-LB-u-nu-latn':'en-GB',{style:ar?'long':'short',numeric:'always'});return m<60?f.format(-m,'minute'):m<1440?f.format(-Math.round(m/60),'hour'):f.format(-Math.round(m/1440),'day')};
+// On a computer Israel has no section: its top stories close the World column, and Lebanon's first photo is small so the latest news box fits above it
+const fold=n=>{const list=id=>main.querySelector('#'+id+'>ul'),w=list('world'),i=list('israel'),l=list('lebanon')?.firstElementChild;
+if(i&&w){i.prepend(...[...w.querySelectorAll('[data-was]')].map(x=>{x.className=x.dataset.was;delete x.dataset.was;x.style.removeProperty('--c');x.querySelector('.from').remove();return x}));w.querySelectorAll('[data-off]').forEach(x=>delete x.dataset.off)}
+if(l?.dataset.big){l.classList.remove('small');delete l.dataset.big}
+if(!n)return;
+if(i&&w){const own=[...w.children],add=[...i.children].slice(0,Math.max(2,6-own.length));own.slice(6-add.length).forEach(x=>x.dataset.off='');
+own[Math.min(own.length,6-add.length)-1].after(...add.map(x=>{x.dataset.was=x.className;x.className='';x.style.setProperty('--c','var(--israel)');const f=document.createElement('span');f.className='from';f.textContent='Israel';x.querySelector('.src').firstElementChild.after(f);return x}))}
+if(n===4&&l?.matches('.top:not(.small)')&&main.querySelector('#lebanon>.now')){l.classList.add('small');l.dataset.big='1'}};
 // Opened from Beiti: labels in English (the headlines keep their own language), and the sections in columns on a computer
-const wide=matchMedia('(min-width:1024px)'),three=matchMedia('(min-width:1280px)'),dress=()=>{if(!document.documentElement.classList.contains('beiti'))return;
+const wide=matchMedia('(min-width:1024px)'),four=matchMedia('(min-width:1280px)'),dress=()=>{if(!document.documentElement.classList.contains('beiti'))return;
 const s=main.querySelector('section[lang=ar]');if(s){s.removeAttribute('lang');s.removeAttribute('dir');s.dataset.ar='';s.querySelector('h2').firstChild.textContent='Lebanon'}
 main.querySelectorAll('[data-ar]').forEach(s=>{const h=s.querySelector('.now h3');if(h&&!h.dataset.en){h.dataset.en='';for(const n of h.childNodes)if(n.nodeType===3)n.textContent='Latest updates';h.querySelector('button').setAttribute('aria-label','Pause');s.querySelector('.now ul').setAttribute('aria-label','Latest updates')}
 s.querySelectorAll('ul>li>a h3:not([lang]),.t:not([lang]),ul>li>p:not([lang])').forEach(x=>{x.lang='ar';x.dir='auto'});s.querySelectorAll('button[aria-controls]').forEach(b=>b.setAttribute('aria-label',b.getAttribute('aria-label').replace('ملخص','Summary')))});
 main.querySelectorAll('small:not([data-en])').forEach(x=>{const all=x.textContent.replace(/^(Also in|أيضاً في)\s+/,'').split(/[,،]\s*/);x.dataset.en='';x.dir='ltr';x.title=all.join(', ');x.textContent=all.length>3?'Also covered by '+all.length+' sources':'Also in '+all.join(', ');
 if(all.length>3){const p=x.closest('li').querySelector('p'),m=document.createElement('p');m.className='all';m.textContent='Also in '+all.join(', ');p.append(m)}});
-const n=wide.matches?three.matches?3:2:0,plan=n===3?[['world','lebanon'],['uk','israel'],['us','arab']]:n===2?[['world','us','israel'],['uk','lebanon','arab']]:[['world','arab','uk','us','lebanon','israel']];
-if(main.dataset.n!==n+''||!main.querySelector(':scope>.col')){const all=new Map([...main.querySelectorAll('section')].map(s=>[s.id,s])),cols=plan.map(ids=>{const c=document.createElement('div');c.className='col';for(const id of ids)if(all.has(id)){c.append(all.get(id));all.delete(id)}return c});cols[0].append(...all.values());main.replaceChildren(...cols);main.dataset.n=n;main.style.setProperty('--cols',n)}};
+const n=wide.matches?four.matches?4:2:0,plan=n===4?[['uk','us','world','lebanon','arab']]:n===2?[['uk','us','arab'],['lebanon','world']]:[['world','arab','uk','us','lebanon','israel']];
+if(main.dataset.n!==n+''||!main.querySelector(':scope>.col')){const all=new Map([...main.querySelectorAll('section')].map(s=>[s.id,s])),cols=plan.map(ids=>{const c=document.createElement('div');c.className='col';for(const id of ids)if(all.has(id)){c.append(all.get(id));all.delete(id)}return c});cols[0].append(...all.values());main.replaceChildren(...cols);main.dataset.n=n;fold(n);main.style.setProperty('--cols',n)}};
 const times=()=>{dress();main.querySelectorAll('time').forEach(t=>{const full=ago(+t.dataset.t,t.closest('[lang=ar]'));if('short' in t.dataset&&t.closest('[data-ar]')){const m=Math.max(1,Math.round((Date.now()/1000-t.dataset.t)/60));t.textContent=m<60?m+' min':Math.round(m/60)+' hr';t.title=full}else if('short' in t.dataset){const m=Math.max(1,Math.round((Date.now()/1000-t.dataset.t)/60));t.textContent=m<60?m+' د':Math.round(m/60)+' س';t.setAttribute('aria-label',full);t.title=full}else t.textContent=full});const w=document.getElementById('when'),late=Date.now()/1000-stamp>10800;w.textContent=(late?'Not refreshed since ':'Updated ')+ago(stamp);w.classList.toggle('late',late)};
 
 // The latest news box: two lines at a time, which move on by themselves.
@@ -157,7 +172,7 @@ addEventListener('touchend',async()=>{if(y0===null)return;y0=null;if(d<=90||scro
 const L=[...document.querySelectorAll('nav a:not(.wide)')],tabs=()=>L.map(a=>document.querySelector(a.getAttribute('href')));let T=tabs();
 const mark=()=>{let n=0;T.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.35)n=i});if(scrollY>0&&innerHeight+scrollY>=document.body.scrollHeight-4)n=T.length-1;L.forEach((a,i)=>i===n?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};
 addEventListener('scroll',mark,{passive:true});mark();
-addEventListener('beiti',()=>{redress();for(const m of[wide,three])m.addEventListener('change',redress)});if(document.documentElement.classList.contains('beiti')&&!document.getElementById('back').hidden)redress();
+addEventListener('beiti',()=>{redress();for(const m of[wide,four])m.addEventListener('change',redress)});if(document.documentElement.classList.contains('beiti')&&!document.getElementById('back').hidden)redress();
 quiet();document.addEventListener('visibilitychange',quiet);setInterval(quiet,60000);}
 </script>
 </body>
