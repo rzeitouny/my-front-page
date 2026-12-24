@@ -63,6 +63,70 @@
      "link": "https://www.thenationalnews.com/news/gulf/2026/12/23/nvidia-chips-found-in-iranian-drones-used-to-attack-us-forces/"
     }
    ]
+  },
+  {
+   "day": "2026-12-25",
+   "opens": "2026-12-25T00:00:00+00:00",
+   "closes": "2026-12-26T00:00:00+00:00",
+   "photo": "https://i.abcnewsfe.com/a/3e360777-6677-482c-ab48-8de75af9965c/wirestory_2950b6130a1d624900d3e41ae1608dd5_16x9.jpg?w=1600",
+   "questions": [
+    {
+     "topic": "Lebanon",
+     "q": "Italy's defence minister told President Aoun that Italy is ready to help in south Lebanon. Help with what?",
+     "options": [
+      "Rebuilding homes damaged in the war",
+      "Clearing unexploded bombs",
+      "Keeping it stable after UN peacekeepers go",
+      "Running a new field hospital"
+     ],
+     "right": 2,
+     "why": "The UN peacekeeping mission's mandate ends on 31 December, and its troops are due to leave gradually during 2027.",
+     "source": "Middle East Monitor",
+     "link": "https://www.middleeastmonitor.com/20261223-lebanon-welcomes-italys-readiness-to-support-post-unifil-security-arrangements/"
+    },
+    {
+     "topic": "United Kingdom",
+     "q": "UK military staff have new powers to deal with drones without calling the police. Besides flying ones, which others?",
+     "options": [
+      "Drones on land or underwater",
+      "Drones used by TV crews",
+      "Drones delivering parcels",
+      "Drones spraying farm fields"
+     ],
+     "right": 0,
+     "why": "Flying drones were also banned over 155 more defence sites. The government's announcement added that Father Christmas has an exemption.",
+     "source": "GOV.UK",
+     "link": "https://www.gov.uk/government/news/over-150-defence-sites-become-anti-drone-zones-as-part-of-enhanced-base-security-measures"
+    },
+    {
+     "topic": "World",
+     "q": "SpaceX explained why it slowed its Starlink internet for Ukraine's drones. What reason did it give?",
+     "options": [
+      "Solar storms had damaged satellites",
+      "The satellites were needed elsewhere",
+      "A software fault had slowed the network",
+      "Ukraine never had permission for drone warfare"
+     ],
+     "right": 3,
+     "why": "SpaceX said this broke its contracts. Ukraine disputes that, and says its drones were covered and that it was never warned.",
+     "source": "CBS News",
+     "link": "https://www.cbsnews.com/news/ukraine-starlink-spacex-restriction-explanation/"
+    },
+    {
+     "topic": "United States",
+     "q": "A Californian surfs in a Santa suit every Christmas. Who did he take the role over from?",
+     "options": [
+      "His old surfing teacher",
+      "His father",
+      "A local lifeguard",
+      "His older sister"
+     ],
+     "right": 1,
+     "why": "His father started the tradition in the late 1960s. He no longer surfs, but still dresses as Santa for photos with families on the beach.",
+     "source": "ABC News",
+     "link": "https://abcnews.com/US/wireStory/surfing-santa-catches-waves-southern-california-139160112"
+    }
+   ]
   }
  ]
 }
