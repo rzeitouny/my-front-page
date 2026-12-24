@@ -14,5 +14,5 @@ jobs:
           python3 - <<'E'
           import json, time
           for link, w in sorted(json.load(open("state.json"))["week"].items(), key=lambda x: (x[1]["sec"], -x[1]["updates"])):
-              print("STORY", json.dumps([w["sec"], time.strftime("%a %d %b", time.gmtime(w["first"])), time.strftime("%a %d %b", time.gmtime(w["last"])), w["updates"], w["src"], w["title"], w["desc"], link], ensure_ascii=False))
+              print("STORY", json.dumps([w["sec"], time.strftime("%a %d %b", time.gmtime(w["first"])), time.strftime("%a %d %b", time.gmtime(w["last"])), w["updates"], w["src"], w["title"], w["desc"], link, w.get("img", "")], ensure_ascii=False))
           E

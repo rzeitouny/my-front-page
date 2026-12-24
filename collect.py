@@ -599,6 +599,8 @@ def main():
         for c in stories:
             w = week.setdefault(c["link"], {"first": int(NOW), "updates": 0})
             w.update(sec=sec, src=c["src"], title=c["title"], desc=shorten(c["desc"] or "", c["title"], 240), last=int(NOW), updates=w["updates"] + 1)
+            if c["img"] and c["w"] >= LEAD:
+                w["img"] = c["img"]  # one of the day's photos fills the quiz box
     state["week"] = week
     from page import render
     OUT.mkdir(parents=True, exist_ok=True)
