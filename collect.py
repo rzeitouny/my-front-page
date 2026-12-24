@@ -642,16 +642,25 @@ def prices(old):
     """The last price, five days in steps of five minutes and a year of closes, in pounds, from Yahoo Finance. The page uses this when
     the private address can't bring newer prices. A fund that fails keeps what it had."""
     def chart(fund, query):
-        c = json.loads(fetch(f"https://query1.finance.yahoo.com/v8/finance/chart/{fund}.L?{query}"))["chart"]["result"][0]
-        last, pence = c["meta"]["regularMarketPrice"], {"GBp": 100, "GBP": 1}[c["meta"]["currency"]]
+        c = json.loads(fetch(f"https://query1.finance.yahoo.com/v8/finance/chart/{fund}?{query}"))["chart"]["result"][0]
+        last, pence = c["meta"]["regularMarketPrice"], 100 if c["meta"]["currency"] == "GBp" else 1
         # Quiet moments have no price, and one in the wrong unit is left out
         line = [[t, round(x / pence, 4)] for t, x in zip(c["timestamp"], c["indicators"]["quote"][0]["close"]) if x and last / 4 < x < last * 4]
         return c["meta"]["regularMarketTime"], round(last / pence, 4), line
 
+    def in_pounds(days):
+        """Yahoo's silver prices from before 30 March 2026 are dollars marked as pounds. A day that matches ISLN, the same fund in dollars, is changed into pounds."""
+        day = lambda t: (t + 3600) // 86400
+        dollars, rate = ({day(t): x for t, x in chart(s, "range=1y&interval=1d")[2]} for s in ("ISLN.L", "GBPUSD=X"))
+        near = lambda m, d: next((m[d - i] for i in range(5) if d - i in m), None)
+        return [[t, round(x / near(rate, day(t)), 4) if abs(x / near(dollars, day(t)) - 1) < 0.08 else x] for t, x in days if near(rate, day(t)) and near(dollars, day(t))]
+
     def one(f):
         try:
-            at, price, mins = chart(f, "range=5d&interval=5m")
-            days = chart(f, "range=1y&interval=1d")[2]
+            at, price, mins = chart(f + ".L", "range=5d&interval=5m")
+            days = chart(f + ".L", "range=1y&interval=1d")[2]
+            if f == "SSLN":
+                days = in_pounds(days)
             if len(days) < 30:
                 raise ValueError("too few days")
             return f, {"at": at, "price": price, "mins": mins, "days": days}
