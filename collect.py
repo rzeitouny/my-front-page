@@ -612,6 +612,28 @@ def live_rules(conf, shown):
                          for x in sec["sources"] if x.get("channel")]}
 
 
+def trends(old):
+    """The five most searched trends of the last day in each country, from Google Trends' own feed. A feed that is down keeps its last list."""
+    out = {}
+    for c in ("LB", "GB"):
+        try:
+            items = []
+            for n in ET.fromstring(fetch(f"https://trends.google.com/trending/rss?geo={c}").lstrip()).iter("item"):
+                d = {local(x.tag): clean(x.text) for x in n}
+                if d.get("title"):
+                    items.append({"title": d["title"][:120], "searches": int(re.sub(r"\D", "", d.get("approx_traffic", "")) or 0), "time": when(d.get("pubdate")) or 0})
+            if not items:
+                raise ValueError("empty")
+            items.sort(key=lambda i: (-i["searches"], -i["time"]))
+            out[c] = {"at": int(NOW), "items": items[:5]}
+            print("ok  ", "trends", c, len(items))
+        except Exception as e:
+            print("FAIL", "trends", c, type(e).__name__, e)
+            if c in old:
+                out[c] = old[c]
+    return out
+
+
 def main():
     conf = json.loads((ROOT / "sources.json").read_text("utf-8"))
     try:  # what the page showed last time, so a site that is down keeps its stories
@@ -692,11 +714,13 @@ def main():
             if c["img"] and c["w"] >= LEAD:
                 w["img"] = c["img"]  # one of the day's photos fills the quiz box
     state["week"] = week
+    state["trends"] = trends(old.get("trends", {}))
     from page import render
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "index.html").write_text(render(data, status, NOW, shorten, shown, live_rules(conf, shown)), "utf-8")
     (OUT / "state.json").write_text(json.dumps(state, ensure_ascii=False), "utf-8")
     (OUT / "version.txt").write_text(str(int(NOW)))
+    (OUT / "trends.json").write_text(json.dumps(state["trends"], ensure_ascii=False), "utf-8")
     for f in (ROOT / "static").iterdir():
         (OUT / f.name).write_bytes(f.read_bytes())
     for d in data:
