@@ -652,6 +652,15 @@ if(PRIVATE){fetch('/api/tiles',{cache:'no-store'}).then(r=>r.ok?r.json():[]).the
   b.addEventListener('click',()=>{const n=shade();try{if(n.on===n.dark)localStorage.setItem(SHADE,JSON.stringify({dark:!n.on,until:n.until}));else localStorage.removeItem(SHADE)}catch{}draw()})}
 // The full news page gets this page's address and shade, so that it can show a way back here.
 for(const t of['click','auxclick'])document.addEventListener(t,e=>{const a=e.target.closest?.('a[href^="https://rzeitouny.github.io/my-front-page/"]');if(!a)return;a.href=a.href.split('#')[0]+'#beiti='+(shade().on?1:0)+location.origin;try{sessionStorage.setItem('front-page-at',scrollY)}catch{}},true);
+// The iPad on the wall: the page drifts slowly to the end, rests, drifts back to the top, rests, and starts again. No other device does this.
+// A touch stops it for a minute. It also waits while a window or the menu is open, or the layout is being edited.
+if(/iPad/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1){const PACE=25,REST_AT_ENDS=5000,AFTER_TOUCH=60000;let way=1,y=scrollY,last=0,until=Date.now()+REST_AT_ENDS;
+  for(const e of['touchstart','touchmove','touchend','wheel','keydown'])addEventListener(e,()=>{until=Math.max(until,Date.now()+AFTER_TOUCH)},{passive:true});
+  const drift=t=>{requestAnimationFrame(drift);const gone=Math.min(t-last,100)/1000;last=t;
+    if(Date.now()<until||editing||$('dialog[open],:popover-open')){y=scrollY;return}
+    const end=document.documentElement.scrollHeight-innerHeight;if(end<2)return;if(Math.abs(scrollY-y)>3)y=scrollY;
+    y=Math.max(0,Math.min(end,y+way*PACE*gone));scrollTo({top:y,behavior:'instant'});
+    if(way>0?y>=end-1:y<=0){way=-way;until=Date.now()+REST_AT_ENDS}};requestAnimationFrame(drift)}
 {let y=0;try{y=+sessionStorage.getItem('front-page-at');sessionStorage.removeItem('front-page-at')}catch{}const until=Date.now()+5000,stop=()=>{y=0};for(const e of['wheel','touchstart','keydown','pointerdown'])addEventListener(e,stop,{once:true,passive:true});const go=()=>{if(!y||Date.now()>until)return;scrollTo({top:y,behavior:'instant'});if(Math.abs(scrollY-y)>2)setTimeout(go,120)};go()}
 // Beiti Brew, the daily news quiz: four questions about the day before, written from the stories that were on the news page.
 // It opens at midnight in London and closes at 11:59 PM. Every answer is kept at the private address, and on this device until that has worked.
