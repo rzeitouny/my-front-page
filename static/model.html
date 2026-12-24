@@ -337,9 +337,9 @@ const trends=()=>{const b=el('section','box trend large'),h=el('h2','','Google T
       a.href='https://www.google.com/search?q='+encodeURIComponent(t.title);a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label','Search Google for '+t.title);a.append(icon('search'),'Search');p.append(what,a);return p}));pages.scrollTo({left:0,behavior:'instant'});mark()};
     two.append(s);return{code,draw,empty:()=>{if(!drawn)pages.replaceChildren(el('p','wait','Could not load the trends'))}}});
   b.dataset.id='Google Trends';b.setAttribute('aria-label','Google Trends');h.append(late);b.append(h,two);
-  const look=async()=>{if(document.hidden||editing)return;try{const r=await fetch(QUIZ.replace('quiz','trends')+'?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();for(const o of halves)if(d[o.code]?.items?.length)o.draw(d[o.code].items);else o.empty();
-      const old=Math.min(...Object.values(d).map(x=>x.at));late.textContent=Date.now()/1000-old>7200?'Updated '+ago(old)+' ago':''}catch{halves.forEach(o=>o.empty())}};
-  look();setInterval(look,6e5);return b};
+  let tried=0;const look=async()=>{if(document.hidden||editing||Date.now()-tried<6e5)return;tried=Date.now();try{const r=await fetch(QUIZ.replace('quiz','trends')+'?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();for(const o of halves)if(d[o.code]?.items?.length)o.draw(d[o.code].items);else o.empty();
+      const old=Math.min(...Object.values(d).map(x=>x.at));late.textContent=Date.now()/1000-old>7200?'Updated '+ago(old)+' ago':''}catch{tried-=54e4;halves.forEach(o=>o.empty())}};
+  look();setInterval(look,30000);document.addEventListener('visibilitychange',look);return b};
 const setUp=all=>{$('#news').dataset.id='News';
   for(const t of all){if(!/^https:/.test(t.url))continue;if(t.icon==='camera'&&new URL(t.url).host.endsWith('.workers.dev')){grid.append(cameras(t));continue}if(t.icon==='weather'){grid.append(weather(t));continue}const b=el('section','box tile '+(SIZES.includes(t.size)?t.size:'small')),a=el('a'),i=el('span','icon');
     if(t.color[0]==='!')b.classList.add('fill');b.style.setProperty('--c',t.color.replace('!',''));b.dataset.id=t.name;b.setAttribute('aria-label',t.name);
