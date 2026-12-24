@@ -639,23 +639,28 @@ FUNDS = ("VUAG", "VUSA", "VWRP", "VWRL", "CSP1", "EQQQ", "ISF", "VMID", "VFEM", 
 
 
 def prices(old):
-    """The last price, the close of the trading day before it and a month of closes, in pounds, from Yahoo Finance. A fund that fails keeps its last price."""
-    out = {}
-    for f in FUNDS:
+    """The last price, five days in steps of five minutes and a year of closes, in pounds, from Yahoo Finance. The page uses this when
+    the private address can't bring newer prices. A fund that fails keeps what it had."""
+    def chart(fund, query):
+        c = json.loads(fetch(f"https://query1.finance.yahoo.com/v8/finance/chart/{fund}.L?{query}"))["chart"]["result"][0]
+        last, pence = c["meta"]["regularMarketPrice"], {"GBp": 100, "GBP": 1}[c["meta"]["currency"]]
+        # Quiet moments have no price, and one in the wrong unit is left out
+        line = [[t, round(x / pence, 4)] for t, x in zip(c["timestamp"], c["indicators"]["quote"][0]["close"]) if x and last / 4 < x < last * 4]
+        return c["meta"]["regularMarketTime"], round(last / pence, 4), line
+
+    def one(f):
         try:
-            c = json.loads(fetch(f"https://query1.finance.yahoo.com/v8/finance/chart/{f}.L?range=1mo&interval=1d"))["chart"]["result"][0]
-            m, last = c["meta"], c["meta"]["regularMarketPrice"]
-            pence = {"GBp": 100, "GBP": 1}[m["currency"]]
-            at = m["regularMarketTime"]
-            # Days without a close come as null; a price in the wrong unit is left out too
-            days = [x for t, x in zip(c["timestamp"], c["indicators"]["quote"][0]["close"]) if t // 86400 < at // 86400 and x and last / 2 < x < last * 2]
-            if len(days) < 5:
+            at, price, mins = chart(f, "range=5d&interval=5m")
+            days = chart(f, "range=1y&interval=1d")[2]
+            if len(days) < 30:
                 raise ValueError("too few days")
-            out[f] = {"at": at, "price": round(last / pence, 4), "before": round(days[-1] / pence, 4), "month": [round(x / pence, 4) for x in days + [last]]}
+            return f, {"at": at, "price": price, "mins": mins, "days": days}
         except Exception as e:
             print("FAIL", "prices", f, type(e).__name__, e)
-            if f in old:
-                out[f] = old[f]
+            return f, old.get(f)
+
+    with cf.ThreadPoolExecutor(4) as ex:
+        out = {f: d for f, d in ex.map(one, FUNDS) if d}
     print("ok  ", "prices", len(out))
     return out
 
@@ -748,7 +753,7 @@ def main():
     (OUT / "state.json").write_text(json.dumps(state, ensure_ascii=False), "utf-8")
     (OUT / "version.txt").write_text(str(int(NOW)))
     (OUT / "trends.json").write_text(json.dumps(state["trends"], ensure_ascii=False), "utf-8")
-    (OUT / "prices.json").write_text(json.dumps(state["prices"]), "utf-8")
+    (OUT / "prices.json").write_text(json.dumps(state["prices"], separators=(",", ":")), "utf-8")
     for f in (ROOT / "static").iterdir():
         (OUT / f.name).write_bytes(f.read_bytes())
     for d in data:
