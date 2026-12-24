@@ -634,6 +634,32 @@ def trends(old):
     return out
 
 
+# Popular funds on the London Stock Exchange. The page picks which of them it shows.
+FUNDS = ("VUAG", "VUSA", "VWRP", "VWRL", "CSP1", "EQQQ", "ISF", "VMID", "VFEM", "SGLN", "SSLN")
+
+
+def prices(old):
+    """The last price, the close of the trading day before it and a month of closes, in pounds, from Yahoo Finance. A fund that fails keeps its last price."""
+    out = {}
+    for f in FUNDS:
+        try:
+            c = json.loads(fetch(f"https://query1.finance.yahoo.com/v8/finance/chart/{f}.L?range=1mo&interval=1d"))["chart"]["result"][0]
+            m, last = c["meta"], c["meta"]["regularMarketPrice"]
+            pence = {"GBp": 100, "GBP": 1}[m["currency"]]
+            at = m["regularMarketTime"]
+            # Days without a close come as null; a price in the wrong unit is left out too
+            days = [x for t, x in zip(c["timestamp"], c["indicators"]["quote"][0]["close"]) if t // 86400 < at // 86400 and x and last / 2 < x < last * 2]
+            if len(days) < 5:
+                raise ValueError("too few days")
+            out[f] = {"at": at, "price": round(last / pence, 4), "before": round(days[-1] / pence, 4), "month": [round(x / pence, 4) for x in days + [last]]}
+        except Exception as e:
+            print("FAIL", "prices", f, type(e).__name__, e)
+            if f in old:
+                out[f] = old[f]
+    print("ok  ", "prices", len(out))
+    return out
+
+
 def main():
     conf = json.loads((ROOT / "sources.json").read_text("utf-8"))
     try:  # what the page showed last time, so a site that is down keeps its stories
@@ -715,12 +741,14 @@ def main():
                 w["img"] = c["img"]  # one of the day's photos fills the quiz box
     state["week"] = week
     state["trends"] = trends(old.get("trends", {}))
+    state["prices"] = prices(old.get("prices", {}))
     from page import render
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "index.html").write_text(render(data, status, NOW, shorten, shown, live_rules(conf, shown)), "utf-8")
     (OUT / "state.json").write_text(json.dumps(state, ensure_ascii=False), "utf-8")
     (OUT / "version.txt").write_text(str(int(NOW)))
     (OUT / "trends.json").write_text(json.dumps(state["trends"], ensure_ascii=False), "utf-8")
+    (OUT / "prices.json").write_text(json.dumps(state["prices"]), "utf-8")
     for f in (ROOT / "static").iterdir():
         (OUT / f.name).write_bytes(f.read_bytes())
     for d in data:
