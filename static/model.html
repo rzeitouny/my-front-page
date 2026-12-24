@@ -653,8 +653,8 @@ if(PRIVATE){fetch('/api/tiles',{cache:'no-store'}).then(r=>r.ok?r.json():[]).the
 // The full news page gets this page's address and shade, so that it can show a way back here.
 for(const t of['click','auxclick'])document.addEventListener(t,e=>{const a=e.target.closest?.('a[href^="https://rzeitouny.github.io/my-front-page/"]');if(!a)return;a.href=a.href.split('#')[0]+'#beiti='+(shade().on?1:0)+location.origin;try{sessionStorage.setItem('front-page-at',scrollY)}catch{}},true);
 // The iPad on the wall: the page drifts slowly to the end, rests, drifts back to the top, rests, and starts again. No other device does this.
-// It starts half a minute after the page is opened. A touch stops it for good, until the page is opened again or the iPad is unlocked. It also waits while a window or the menu is open, or the layout is being edited.
-if(/iPad/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1){const PACE=25,REST_AT_ENDS=5000,START=30000;let way=1,y=scrollY,last=0,until=Date.now()+START,mine=false;
+// It starts 15 seconds after the page is opened. A touch stops it for good, until the page is opened again or the iPad is unlocked. It also waits while a window or the menu is open, or the layout is being edited.
+if(/iPad/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1){const PACE=25,REST_AT_ENDS=5000,START=15000;let way=1,y=scrollY,last=0,until=Date.now()+START,mine=false;
   for(const e of['touchstart','touchmove','touchend','wheel','keydown'])addEventListener(e,()=>{mine=true},{passive:true});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){mine=false;until=Date.now()+START}});
   const drift=t=>{requestAnimationFrame(drift);const gone=Math.min(t-last,100)/1000;last=t;
