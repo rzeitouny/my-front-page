@@ -127,6 +127,70 @@
      "link": "https://abcnews.com/US/wireStory/surfing-santa-catches-waves-southern-california-139160112"
     }
    ]
+  },
+  {
+   "day": "2026-12-26",
+   "opens": "2026-12-26T00:00:00+00:00",
+   "closes": "2026-12-27T00:00:00+00:00",
+   "photo": "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/2121x1193+0+110/resize/1400/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2F9e%2F51%2F2f54115e43aab8f43fe2407bedfa%2Fgettyimages-1334543280.jpg",
+   "questions": [
+    {
+     "topic": "Lebanon",
+     "q": "The Christmas tree in Beirut's Martyrs' Square was set on fire during protests. What had happened by the next evening?",
+     "options": [
+      "The lights were moved to the presidential palace",
+      "The city had cancelled its Christmas ceremony",
+      "A tree was back up and lit again in the square",
+      "The square had been closed until the new year"
+     ],
+     "right": 2,
+     "why": "The tree burned on 23 December and was lit again at about 6pm on Christmas Eve. The US ambassador was among those at the ceremony.",
+     "source": "Daily Beirut",
+     "link": "https://dailybeirut.com/en/lebanon-news/beirut-center-christmas-tree-relit-martyrs-square/"
+    },
+    {
+     "topic": "UK",
+     "q": "Wham's Last Christmas made chart history as this year's Christmas number one. How?",
+     "options": [
+      "It became the first recording to take the Christmas top spot three times",
+      "It became the first song to stay at number one for a whole year",
+      "It became the first old song ever to be Christmas number one",
+      "It became the first Christmas number one with no downloads or sales"
+     ],
+     "right": 0,
+     "why": "It also won in 2023 and 2024. When it first came out in 1984 it only reached number two, behind Band Aid.",
+     "source": "Official Charts",
+     "link": "https://www.officialcharts.com/chart-news/wham-last-christmas-number-1-2026/"
+    },
+    {
+     "topic": "Arab world",
+     "q": "Tripoli's international airport in Libya has reopened after 12 years. Why had it closed?",
+     "options": [
+      "An earthquake had cracked its runways",
+      "Foreign countries had banned all flights to it",
+      "Floods had buried the runways in mud",
+      "Fighting between armed groups had wrecked it"
+     ],
+     "right": 3,
+     "why": "Rival groups fought over the airport in 2014. Planes were destroyed by shelling and a later fire ruined the terminal.",
+     "source": "Al Jazeera",
+     "link": "https://www.aljazeera.com/news/2026/12/25/libya-reopens-tripoli-international-airport-after-12-years-of-closure"
+    },
+    {
+     "topic": "US",
+     "q": "Scientists found that spotted lanternflies use a tiny catapult on their bodies. What is it for?",
+     "options": [
+      "Jumping away when a bird attacks",
+      "Flinging off sticky waste that would not just drop",
+      "Throwing their eggs onto higher branches",
+      "Signalling to a mate on another tree"
+     ],
+     "right": 1,
+     "why": "Their sugary waste is so sticky that gravity often cannot pull it off. Young ones flick it away; adults let it build up and then launch it.",
+     "source": "Popular Science",
+     "link": "https://www.popsci.com/environment/spotted-lanternfly-butt-catapult-fling-pee/"
+    }
+   ]
   }
  ]
 }
