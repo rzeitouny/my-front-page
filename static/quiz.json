@@ -191,6 +191,70 @@
      "link": "https://www.popsci.com/environment/spotted-lanternfly-butt-catapult-fling-pee/"
     }
    ]
+  },
+  {
+   "day": "2026-12-27",
+   "opens": "2026-12-27T00:00:00+00:00",
+   "closes": "2026-12-28T00:00:00+00:00",
+   "photo": "https://assets.maestronewsroom.com/media/30f6532d-717b-4366-9158-9c455299fcd9/1798237356712-90186b03864b0ae6.jpg",
+   "questions": [
+    {
+     "topic": "Lebanon",
+     "q": "Police blew up a suspicious bag found in a bin on Al-Mulla Street in Beirut. What turned out to be inside?",
+     "options": [
+      "A stash of old fireworks",
+      "Bundles of cash and some jewellery",
+      "Electronic parts, batteries and wires",
+      "Only clothes and a pair of shoes"
+     ],
+     "right": 2,
+     "why": "There were no explosives. Police had seen tools and electrical wires sticking out, and had warned people nearby to expect a loud bang.",
+     "source": "An-Nahar",
+     "link": "https://www.annahar.com/lebanon/378293/%D8%AD%D9%82%D9%8A%D8%A8%D8%A9-%D9%85%D8%B4%D8%A8%D9%88%D9%87%D8%A9-%D9%81%D9%8A-%D8%B4%D8%A7%D8%B1%D8%B9-%D8%A7%D9%84%D9%85%D9%84%D8%A7---%D8%A8%D9%8A%D8%B1%D9%88%D8%AA-%D9%88%D8%AE%D8%A8%D8%B1%D8%A7-%D8%A7%D9%84%D9%85%D8%AA%D9%81%D8%AC%D8%B1%D8%A7%D8%AA-%D9%8A%D8%AA%D9%88%D9%84%D9%88%D9%86-%D8%A7%D9%84%D9%83%D8%B4%D9%81-%D8%B9%D9%84%D9%8A%D9%87%D8%A7"
+    },
+    {
+     "topic": "UK",
+     "q": "The King's Christmas message was recorded this year somewhere it had never been filmed before. Where?",
+     "options": [
+      "At his own home in Gloucestershire",
+      "In a cathedral in Scotland",
+      "In a children's hospital in Wales",
+      "At an army base in Northern Ireland"
+     ],
+     "right": 0,
+     "why": "He filmed it at Highgrove and was shown walking in the gardens. His message was that technology must never eclipse the light of humanity.",
+     "source": "ABC News Australia",
+     "link": "https://www.abc.net.au/news/2026-12-26/king-charles-delivers-christmas-message/107536784"
+    },
+    {
+     "topic": "Arab world",
+     "q": "Al-Awjah, the Iraqi village linked to Saddam Hussein, has stood empty for years. Why is there now talk of people going home?",
+     "options": [
+      "A new oil field there is offering jobs",
+      "A court has handed land back to Saddam's family",
+      "The United Nations has paid to rebuild it",
+      "The prime minister ordered that displaced people return"
+     ],
+     "right": 3,
+     "why": "He wants all displaced Iraqis home by the end of 2027. A small team has started cleaning the streets, but there are still no shops or schools.",
+     "source": "Asharq Al-Awsat",
+     "link": "https://english.aawsat.com/node/5356894"
+    },
+    {
+     "topic": "US",
+     "q": "New York State has extended its pause on building something until the end of 2027. What is it?",
+     "options": [
+      "New casinos",
+      "Very large data centres",
+      "Wind farms out at sea",
+      "Luxury tower blocks"
+     ],
+     "right": 1,
+     "why": "Data centres use huge amounts of electricity. The new law says the big ones must supply their own power or pay more, so households don't foot the bill.",
+     "source": "Xinhua",
+     "link": "https://english.news.cn/20261225/bf65752d117f466aa32ba6f9cc3c6646/c.html"
+    }
+   ]
   }
  ]
 }
