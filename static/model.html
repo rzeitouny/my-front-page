@@ -7,6 +7,8 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="https://rzeitouny.github.io/my-front-page/beiti.ico?3" sizes="32x32"><link rel="icon" type="image/svg+xml" href="https://rzeitouny.github.io/my-front-page/beiti.svg?3"><link rel="apple-touch-icon" href="https://rzeitouny.github.io/my-front-page/beiti.png?3">
 <script>
+// Without a touch listener an iPhone never shows that a button is being pressed.
+document.addEventListener('touchstart',()=>{},{passive:true});
 // Dark from sunset to sunrise in London. The button flips it until the next sunrise or sunset.
 const SHADE='front-page-shade',sunTimes=t=>{const r=Math.PI/180,d=new Date(t),n=Math.floor((Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(d.getUTCFullYear(),0,0))/864e5),b=2*Math.PI*(n-81)/364,tilt=-23.44*r*Math.cos(2*Math.PI*(n+10)/365.25),lat=51.507*r,
   noon=720+.128*4-(9.87*Math.sin(2*b)-7.53*Math.cos(b)-1.5*Math.sin(b)),half=4/r*Math.acos((Math.sin(-.833*r)-Math.sin(lat)*Math.sin(tilt))/(Math.cos(lat)*Math.cos(tilt))),day=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());return[day+(noon-half)*6e4,day+(noon+half)*6e4]};
@@ -215,6 +217,26 @@ section.box.watch .imdb{min-height:44px;min-width:44px;padding:0;background:none
 .tube li div{flex:1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px}.tube li b{font-size:13px;line-height:17px;font-weight:600}.tube li span{font-size:12px;line-height:16px;color:var(--soft)}
 .box.movies.small{display:flex;flex-direction:column;aspect-ratio:auto;height:240px;padding:12px}.movies h2{display:flex;align-items:center;gap:7px;font:700 13px/17px var(--brand)}.movies h2 svg{flex:none;width:18px;height:18px;color:var(--mark,#5841c7)}.movies p{margin:auto;font-size:13px;color:var(--soft);text-align:center}
 .tube .ok{color:var(--ok)!important}.tube .late{color:light-dark(#8a4b00,#ffb340)!important;font-weight:600}.tube .bad{color:var(--bad)!important;font-weight:600}
+/* Tidy-up after Apple's design talks. One size for box titles and one left edge; a press answers at once; windows arrive and leave the same way. */
+:is(#news h2,.cams h2,section.box.watch h2,#good h2,.cal.large .mini header button),.wx h2,.uv h2,.stock h2,.game h2,.trend h2{font:700 18px/22px var(--brand);letter-spacing:-.005em}
+:is(#news,.cams,.watch,#good) h2::before,.cal.large .mini header button::before,.uv h2::before,.stock h2::before,.game h2::before,.trend h2::before{width:18px;height:18px}
+.tube header h2,.movies h2{font-size:14px}.tube header small{font-size:11px}
+#bday .page,#bday.large .page{padding-inline:14px}.quiz:not(.slim) a{padding-inline:14px;padding-bottom:14px}.quiz:not(.slim) h2,#bday .page{padding-top:14px}.game header,.stock header{padding-top:14px}
+#date{letter-spacing:-.01em}.wx .at>b,#fund .now strong{letter-spacing:-.02em}
+html{-webkit-tap-highlight-color:transparent}button,a[href],summary{touch-action:manipulation}
+:where(button,a[href]){transition:scale .1s ease-out,opacity .1s ease-out}
+button:active:not(:disabled){scale:.95}
+a[href]:active,.stock li button:active,.four:active,.days button:active,.mini header button:active{opacity:.6}.stock li button:active,.four:active,.days button:active{scale:1}
+@media(hover:hover) and (pointer:fine){#good{transition:transform .3s cubic-bezier(0,0,.5,1)}body:not(.editing) #good:hover{transform:scale(1.008)}}
+#menu{transform-origin:24px 0}@keyframes drop{from{opacity:0;transform:scale(.94)}}
+dialog::backdrop{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+@media(prefers-reduced-motion:no-preference){
+dialog{opacity:0;scale:.97;transition:opacity .25s cubic-bezier(.2,.8,.2,1),scale .25s cubic-bezier(.2,.8,.2,1),translate .25s cubic-bezier(.2,.8,.2,1),overlay .25s allow-discrete,display .25s allow-discrete}
+dialog[open]{opacity:1;scale:1}@starting-style{dialog[open]{opacity:0;scale:.97}}
+@media(max-width:600px){#fund{scale:1;translate:0 48px}#fund[open]{translate:0}@starting-style{#fund[open]{opacity:0;scale:1;translate:0 48px}}}
+}
+@media(prefers-reduced-transparency:reduce){dialog::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media(prefers-contrast:more){:root{--line:light-dark(#8e8e96,#8a8b93);--soft:light-dark(#3a3a3f,#e4e5ec)}}
 </style>
 </head>
 <body>
