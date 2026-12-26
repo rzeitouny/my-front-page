@@ -74,8 +74,10 @@ nav a{position:relative;min-height:56px;display:grid;place-items:center;align-co
 .beiti section:not(#arab){grid-row:1/span 9;display:grid;grid-template-rows:subgrid;align-content:start}.beiti section:not(#arab)>ul{display:contents}.beiti section>ul>li{align-content:start}
 .beiti section>ul>li:nth-child(1),.beiti section>.none{grid-row:2/span 2}.beiti section>ul>li:nth-child(2){grid-row:4}.beiti section>ul>li:nth-child(3){grid-row:5}.beiti section>ul>li:nth-child(4){grid-row:6}.beiti section>ul>li:nth-child(5){grid-row:7}.beiti section>ul>li:nth-child(6){grid-row:8}.beiti section>ul>li:nth-child(n+7){grid-row:9}
 .beiti #lebanon>.now{grid-row:2;align-self:start}.beiti #lebanon>.now~ul>li:nth-child(1),.beiti #lebanon>.now~.none{grid-row:3}.beiti #lebanon>ul h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.beiti #arab{grid-column:1/-1;grid-row:10;padding-top:28px}.beiti #arab>ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 20px}.beiti #arab>ul>li:nth-child(n){grid-row:auto;align-content:start}.beiti #arab>ul>li:nth-child(1){grid-area:1/1/span 3/span 2}.beiti #arab>ul>li:nth-child(-n+3){border-top:0}
-.beiti #arab .top:not(.small)>a{flex-direction:row;gap:20px}.beiti #arab .top:not(.small) .pic{width:calc(50% - 10px)}}
+.beiti #arab{grid-column:1/-1;grid-row:10;padding-top:28px}.beiti #arab>ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto 1fr;gap:0 20px}.beiti #arab>ul>li:nth-child(n){grid-row:auto;align-content:start}
+/* The same four widths as above: three stories with the photo on top, then two small ones stacked under Lebanon */
+.beiti #arab>ul>li:nth-child(-n+3){grid-row:1/span 2;border-top:0}.beiti #arab>ul>li:nth-child(4){grid-area:1/4;border-top:0}.beiti #arab>ul>li:nth-child(5){grid-area:2/4}
+.beiti #arab>ul>li:nth-child(-n+3)>a{flex-direction:column-reverse;gap:8px}.beiti #arab>ul>li:nth-child(-n+3)>a>span{width:100%}.beiti #arab>ul>li:nth-child(-n+3) .pic{width:100%;height:auto;aspect-ratio:16/9;border-radius:12px}.beiti #arab>ul>li:nth-child(-n+3) h3{font-size:21px;font-weight:700;line-height:1.22;letter-spacing:-.017em}}
 /* Touch answers at once: whatever is pressed dims or shrinks, and eases back */
 section li>a,.now a{transition:opacity .25s ease-out}section li>a:active,.now a:active{opacity:.55;transition-duration:0s}
 nav a,#back,summary{transition:opacity .25s ease-out}nav a:active,#back:active,summary:active{opacity:.5;transition-duration:0s}
