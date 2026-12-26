@@ -251,6 +251,9 @@ dialog[open]{opacity:1;scale:1}@starting-style{dialog[open]{opacity:0;scale:.97}
 @media(min-width:1000px){.tube header h2,.movies h2{font-size:15px;line-height:18px}}
 /* Rows of things fill their box; a pop-up's scroll bar must not square off its corners. */
 .game .later{justify-content:space-between}#quiz{scrollbar-width:none}#quiz::-webkit-scrollbar{display:none}
+/* Lines that scroll by fade at the edges instead of being sliced; the two narrow boxes keep the same left edge as the rest. */
+.tube ul:not(.mine){-webkit-mask-image:linear-gradient(transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(transparent,#000 18px,#000 calc(100% - 18px),transparent)}.movies h2 svg{color:var(--violet)}
+@media(min-width:1000px){.tube header,.tube ul{padding-inline:14px}.box.movies.small{padding:14px}}
 </style>
 </head>
 <body>
