@@ -748,7 +748,8 @@ if(/iPad/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.
 {let y=0;try{y=+sessionStorage.getItem('front-page-at');sessionStorage.removeItem('front-page-at')}catch{}const until=Date.now()+5000,stop=()=>{y=0};for(const e of['wheel','touchstart','keydown','pointerdown'])addEventListener(e,stop,{once:true,passive:true});const go=()=>{if(!y||Date.now()>until)return;scrollTo({top:y,behavior:'instant'});if(Math.abs(scrollY-y)>2)setTimeout(go,120)};go()}
 // The TV. Boxes drift on the left 70%, the news runs in its own column on the right 30%, nothing to press.
 // Only the television gets this (or ?tv, to look at it elsewhere). Calendar entries, birthdays and the quiz stay off it: guests see this screen.
-if(/BeyondTV/i.test(navigator.userAgent)||new URLSearchParams(location.search).has('tv')){
+// Newer Android web views hide the model name, so a 1080p Android screen at double scale counts too.
+if(/BeyondTV/i.test(navigator.userAgent)||/Android/.test(navigator.userAgent)&&screen.width===960&&screen.height===540&&devicePixelRatio===2||new URLSearchParams(location.search).has('tv')){
   const BOX_PACE=14,NEWS_PACE=32,HOLD=8000; // pixels a second on a 1280-wide screen; rest at each end
   const root=document.documentElement;root.classList.add('tv');
   const css=el('style');css.textContent=`
