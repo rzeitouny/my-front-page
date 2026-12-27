@@ -759,6 +759,12 @@ def main():
     state["week"] = week
     state["trends"] = trends(old.get("trends", {}))
     state["prices"] = prices(old.get("prices", {}))
+    from good import good  # here, because good.py uses this file's feed reader
+    try:
+        state["good"] = good(old.get("good", {}))
+    except Exception as e:  # the news must go out even when this box fails
+        print("good FAIL", e)
+        state["good"] = old.get("good", {})
     from page import render
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "index.html").write_text(render(data, status, NOW, shorten, shown, live_rules(conf, shown)), "utf-8")
@@ -768,6 +774,10 @@ def main():
     (OUT / "prices.json").write_text(json.dumps(state["prices"], separators=(",", ":")), "utf-8")
     for f in (ROOT / "static").iterdir():
         (OUT / f.name).write_bytes(f.read_bytes())
+    cards = state["good"].get("list")
+    if cards:  # this hour's stories replace the file in static, which is only a fallback
+        out = {"day": state["good"]["hour"][:10], **cards[0], "more": cards[1:]}
+        (OUT / "good.json").write_text(json.dumps(out, ensure_ascii=False), "utf-8")
     for d in data:
         print(f'\n== {d["id"]}')
         for c in d["stories"]:
