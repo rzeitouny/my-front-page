@@ -746,6 +746,69 @@ if(/iPad/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.
     y=Math.max(0,Math.min(end,y+way*PACE*gone));scrollTo({top:y,behavior:'instant'});
     if(way>0?y>=end-1:y<=0){way=-way;until=Date.now()+REST_AT_ENDS}};requestAnimationFrame(drift)}
 {let y=0;try{y=+sessionStorage.getItem('front-page-at');sessionStorage.removeItem('front-page-at')}catch{}const until=Date.now()+5000,stop=()=>{y=0};for(const e of['wheel','touchstart','keydown','pointerdown'])addEventListener(e,stop,{once:true,passive:true});const go=()=>{if(!y||Date.now()>until)return;scrollTo({top:y,behavior:'instant'});if(Math.abs(scrollY-y)>2)setTimeout(go,120)};go()}
+// The TV. Boxes drift on the left 70%, the news runs in its own column on the right 30%, nothing to press.
+// Only the television gets this (or ?tv, to look at it elsewhere). Calendar entries, birthdays and the quiz stay off it: guests see this screen.
+if(/BeyondTV/i.test(navigator.userAgent)||new URLSearchParams(location.search).has('tv')){
+  const BOX_PACE=14,NEWS_PACE=32,HOLD=8000; // pixels a second on a 1280-wide screen; rest at each end
+  const root=document.documentElement;root.classList.add('tv');
+  const css=el('style');css.textContent=`
+  .tv,.tv body{overflow:hidden;height:100%;cursor:none}
+  .tv body{zoom:var(--z);height:calc(100vh/var(--z));display:flex;flex-direction:column}
+  .tv #band{position:static;flex:none;padding:0}
+  .tv #top{display:flex;max-width:none;margin:0;padding:0 24px;height:68px;gap:24px;align-items:center}
+  .tv #top>:is(button,a,#burger,#matbakhi,#family,#tyabi,#shade,#lost){display:none}
+  .tv #clock{margin-inline-start:auto}
+  .tv .screen{flex:1;min-height:0;display:grid;grid-template-columns:7fr 3fr;gap:16px;max-width:none;width:100%;margin:0;padding:12px 16px 0;box-sizing:border-box}
+  .tv main,.tv #tvnews{overflow:hidden;min-height:0;min-width:0}
+  .tv #grid{display:block;columns:2;column-gap:16px;max-width:none;margin:0}
+  .tv #grid>*{break-inside:avoid;margin:0 0 16px;width:100%}
+  .tv #grid>:is(#news,.tile:not(.cams),.quiz,#bday,.movies){display:none!important}
+  .tv #grid :is(.tools,.dots,.turn,.imdb,.later button,.uv button),.tv #bar,.tv #nudge,.tv #menu{display:none!important}
+  .tv #wall{display:block;order:-1;background:var(--card);border-radius:18px;padding:14px 16px}
+  #wall h2{margin:0;font-size:24px;text-align:center}#wall p{margin:2px 0 10px;text-align:center;color:var(--soft)}
+  #wall div{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 0;text-align:center;font-size:19px;line-height:36px}
+  #wall small{font-size:13px;font-weight:600;color:var(--soft)}
+  #wall i{font-style:normal}#wall i.on{justify-self:center;width:36px;border-radius:50%;background:#d70015;color:#fff;font-weight:700}
+  #tvnews h3{margin:0 0 8px;padding:6px 0;border-bottom:3px solid var(--c);color:var(--c);font-size:19px}
+  #tvnews article{background:var(--card);border-radius:14px;padding:10px;margin-bottom:10px;display:flex;gap:10px;align-items:start}
+  #tvnews article.big{display:block}#tvnews img{width:84px;height:64px;object-fit:cover;border-radius:8px;flex:none}
+  #tvnews .big img{width:100%;height:170px;margin-bottom:8px}
+  #tvnews h4{margin:2px 0 0;font-size:18px;line-height:24px}#tvnews small{color:var(--soft);font-size:13px}
+  #tvnews section{padding-bottom:8px}`;
+  document.head.append(css);
+  const fit=()=>root.style.setProperty('--z',innerWidth/1280);fit();addEventListener('resize',fit);
+
+  // A wall calendar: this month, today circled. No appointments.
+  const wall=el('section','box');wall.id='wall';
+  const month=()=>{const key=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/London'}),[y,m,d]=key.split('-').map(Number),first=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7,days=new Date(Date.UTC(y,m,0)).getUTCDate(),
+    f=o=>new Date(Date.UTC(y,m-1,d,12)).toLocaleDateString('en-GB',{...o,timeZone:'UTC'}),g=el('div');
+    g.append(...'Mon Tue Wed Thu Fri Sat Sun'.split(' ').map(x=>el('small','',x)),...Array.from({length:first},()=>el('i')),...Array.from({length:days},(_,i)=>el('i',i+1===d?'on':'',i+1)));
+    wall.replaceChildren(el('h2','',f({month:'long'})+' '+y),el('p','',f({weekday:'long'})+' '+d),g)};
+  month();$('#grid').prepend(wall);setInterval(month,60000);
+
+  // All six places of the news page, one under the other
+  const aside=el('aside');aside.id='tvnews';const reel=el('div');aside.append(reel);$('.screen').append(aside);
+  let had=0;
+  const read=async()=>{const v=+await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text();if(!(v>had))return;
+    const d=new DOMParser().parseFromString(await(await fetch('index.html?'+v,{cache:'no-store'})).text(),'text/html');
+    const parts=['world','arab','uk','us','lebanon','israel'].map(id=>{const from=d.getElementById(id);if(!from)return null;const s=el('section');s.lang=from.lang||'en';s.dir=from.dir||'ltr';s.style.cssText=from.style.cssText;
+      s.append(el('h3','',$('h2',from)?.textContent||id));
+      [...from.querySelectorAll(':scope>ul>li')].slice(0,6).forEach((l,n)=>{const title=$('h3',l)?.textContent;if(!title)return;const a=el('article',n?'':'big'),box=el('div'),pic=$('.pic',l)?.src;
+        if(pic&&!/default|placeholder/i.test(pic)){const p=new Image();p.alt='';p.referrerPolicy='no-referrer';p.onerror=()=>p.remove();p.src=pic;a.append(p)}
+        const h=el('h4','',title);h.dir='auto';box.append(el('small','',$('.logo',l)?.alt||$('.src b',l)?.textContent||''),h);a.append(box);s.append(a)});return s}).filter(Boolean);
+    if(parts.length){reel.replaceChildren(...parts);had=v}};
+  read().catch(()=>{});setInterval(()=>read().catch(()=>{}),60000);
+
+  // Both sides move by themselves, each at its own pace. The boxes go down and come back; the news goes on to its end and starts over.
+  const side=(box,pace,back)=>({box,pace,back,y:0,way:1,until:Date.now()+HOLD}),sides=[side($('main'),BOX_PACE,true),side(aside,NEWS_PACE,false)];let last=0;
+  const drift=t=>{requestAnimationFrame(drift);const gone=Math.min(t-last,100)/1000;last=t;
+    for(const s of sides){const inner=s.box.firstElementChild&&s.box.id==='tvnews'?reel:$('#grid'),end=Math.max(0,inner.getBoundingClientRect().height/Number(root.style.getPropertyValue('--z'))-s.box.clientHeight);
+      if(Date.now()<s.until)continue;
+      if(!s.back&&s.y>=end){s.y=0;s.until=Date.now()+HOLD}
+      else{s.y=Math.max(0,Math.min(end,s.y+s.way*s.pace*gone));if(s.back&&end&&(s.way>0?s.y>=end:s.y<=0)){s.way=-s.way;s.until=Date.now()+HOLD}
+        else if(!s.back&&s.y>=end)s.until=Date.now()+HOLD}
+      inner.style.transform='translate3d(0,'+-s.y+'px,0)'}};
+  requestAnimationFrame(drift)}
 // Beiti Brew, the daily news quiz: four questions about the day before, written from the stories that were on the news page.
 // It opens at midnight in London and closes at 11:59 PM. Every answer is kept at the private address, and on this device until that has worked.
 // The first try had eight questions; it is off the page, and its answers are left out of the scores.
