@@ -3,34 +3,62 @@ import concurrent.futures as cf, re, time
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from collect import allowed, clean, fill, read_feed, shorten
+from collect import allowed, clean, fetch, fill, read_feed, shorten
 
 NOW = time.time()
-FRESH = 72 * 3600  # nothing published longer ago than this
+OLDEST = 14 * 86400  # a story never shown here can be up to two weeks old
+SUNNY = "https://www.sunnyskyz.com"
 # (name, feed, everything there is good news)
 SOURCES = [
-    ("Sunny Skyz", "https://www.sunnyskyz.com/rss/good-news.xml", True),
     ("Good Good Good", "https://www.goodgoodgood.co/articles/rss.xml", True),
-    ("Positive News", "https://www.positive.news/feed/", True),
     ("Reasons to be Cheerful", "https://reasonstobecheerful.world/feed/", True),
     ("Upworthy", "https://www.upworthy.com/feeds/feed.rss", False),
     ("InspireMore", "https://www.inspiremore.com/feed/", True),
-    ("Good News Movement", "https://goodnewsmovement.com/feed/", True),
-    ("The Optimist Daily", "https://www.optimistdaily.com/feed/", True),
-    ("GodTube", "https://www.godtube.com/rss/", False),
     ("Nice News", "https://nicenews.com/feed/", True),
+    ("The Optimist Daily", "https://www.optimistdaily.com/feed/", True),
+    ("Tank's Good News", "https://www.tanksgoodnews.com/feed/", True),
     ("Mongabay", "https://news.mongabay.com/feed/", False),
-    ("The Dodo", "https://www.thedodo.com/rss", False),
     ("UPI", "https://rss.upi.com/news/odd_news.rss", False),
     ("CBS News", "https://www.cbsnews.com/latest/rss/us", False),
-    ("Good Morning America", "https://abcnews.go.com/abcnews/gmaheadlines", False),
     ("The Guardian", "https://www.theguardian.com/world/series/the-upside/rss", True),
-    ("Today", "https://feeds.nbcnews.com/today/news", False),
-    ("People", "https://people.com/feed/human-interest", False),
+    ("The Guardian", "https://www.theguardian.com/lifeandstyle/series/kindness-of-strangers/rss", True),
 ]
+# Shown before the box turned hourly (24 to 27 December 2026).
+BEFORE = {
+    'https://news.mongabay.com/short-article/2026/12/jamaica-celebrates-milestone-in-effort-to-bring-its-native-iguana-back-from-extinction/',
+    'https://scoop.upworthy.com/family-finds-stranger-behind-christmas-poem-10-years-later-fp-g',
+    'https://www.godtube.com/blog/strangers-save-widows-ruined-birthday-trip.html',
+    'https://www.goodgoodgood.co/articles/runaway-kangaroo-canada-texas-pierre',
+    'https://www.knoe.com/2026/12/25/dog-missing-nearly-9-months-reunites-with-family-christmas/',
+    'https://www.npr.org/2026/12/23/nx-s1-6077490/volunteers-in-georgia-help-parents-with-gifts-to-give',
+    'https://www.sunnyskyz.com/good-news/6374/Two-Delivery-Drivers-Discovered-a-Bedridden-Woman-Living-Alone-What-They-Did-Next-Changed-Her-Life',
+    'https://www.sunnyskyz.com/good-news/6376/After-Losing-Their-Son-Couple-in-Their-70s-Adopt-Four-Young-Children-Who-Needed-a-Family',
+    'https://www.sunnyskyz.com/good-news/6377/Snowplow-Driver-Clears-50-Miles-Through-Blizzard-to-Get-Newborn-Baby-to-Hospital',
+    'https://www.sunnyskyz.com/good-news/6379/Mother-Dingo-Leads-Stranger-To-Her-Trapped-Puppy-In-The-Australian-Desert',
+    'https://www.sunnyskyz.com/good-news/6381/Three-Kentucky-Inmates-Rush-Into-Burning-Home-to-Save-Grandmother-and-Two-Young-Children',
+    'https://www.sunnyskyz.com/good-news/6384/Stranger-Rents-Home-for-12-Year-Old-Girl-Paralyzed-in-Accident-So-Her-Family-Can-Be-Together-for-Christmas',
+}
 # What Rabih asked for: heartwarming stories that give hope, about people and animals.
 WARM = re.compile(r"\b(rescu\w*|reunit\w*|adopt\w*|sav(?:es|ed|ing)\b|surpris\w*|kindness|strangers?|hero(?:es|ic)?|donat\w*|recover\w*|surviv\w*|found (?:alive|safe|home)|returns? home|comes? home|back home|dream|miracle|graduat\w*|volunteers?|neighbou?rs?|gift\w*|thank\w*|heartwarming|hope|first time|comeback|reviv\w*|born|hatch\w*)", re.I)
 NOT = re.compile(r"\b(trump|biden|starmer|election|senat\w*|congress|government|policy|tariffs?|war|gaza|israel\w*|ukrain\w*|russia\w*|kill\w*|murder\w*|dead|dies|died|death|shoot\w*|shot|stab\w*|abus\w*|assault\w*|arrest\w*|charged|sentenc\w*|lawsuit|court|police say|stocks?|market|billion|study|research\w*|scientists|report|this week|week in|best of|roundup|newsletter|podcast|quiz|recipe|deals?|shop|gift guide|horoscope|celebrit\w*|actor|actress|singer|nfl|nba|premier league|strippers?|how to|ways to|things to|\d+ (?:best|photos|times|people who))\b", re.I)
+
+
+def sunny():
+    """Sunny Skyz has no working feed: its good news page lists the newest first, without dates."""
+    try:
+        url = SUNNY + "/good-news"
+        page = fetch(url).decode("utf-8", "replace") if allowed(url) else ""
+    except Exception as e:
+        print("good FAIL Sunny Skyz", e)
+        return []
+    links = list(dict.fromkeys(re.findall(r'''href=["'](/good-news/\d+/[^"'?#]+)''', page)))
+    print("good ok   Sunny Skyz", len(links))
+    out = []
+    for n, path in enumerate(links):
+        title = clean(path.rsplit("/", 1)[1].replace("-039-", "'").replace("-", " ")).strip()
+        if not NOT.search(title):  # the real title, text and photo are read from the page if it is picked
+            out.append({"title": "", "desc": "", "link": SUNNY + path, "source": "Sunny Skyz", "img": "", "time": NOW - n * 86400, "warm": True})
+    return out
 
 
 def read(src):
@@ -44,7 +72,7 @@ def read(src):
     out = []
     for i in items:
         title, desc = clean(i.get("title")), clean(i.get("desc"))
-        if not i.get("time") or not 0 <= NOW - i["time"] < FRESH or not i["link"].startswith("https://"):
+        if not i.get("time") or not 0 <= NOW - i["time"] < OLDEST or not i["link"].startswith("https://"):
             continue
         both = title + " " + desc[:300]
         if NOT.search(title) or (not all_good and (NOT.search(both) or not WARM.search(both))):
@@ -54,14 +82,13 @@ def read(src):
 
 
 def card(c):
-    if not c["img"] or len(c["desc"]) < 40:
-        try:
-            if allowed(c["link"]):
-                fill(c)
-        except Exception as e:
-            print("    ", c["link"], e)
-    photo = c.get("img") or ""
-    return {"title": shorten_title(c["title"]), "text": shorten(c["desc"], c["title"], 200), "link": c["link"],
+    c["time"] = c.get("time") or NOW
+    if not c["title"] or not c["img"] or len(c["desc"]) < 40:
+        fill(c, c["source"])  # asks the story's own page, if the site allows it
+    title, photo = clean(c["title"]), c.get("img") or ""
+    if not title:
+        return None
+    return {"title": shorten_title(title), "text": shorten(c["desc"], title, 200), "link": c["link"],
             "source": c["source"], "photo": photo if photo.startswith("https://") else ""}
 
 
@@ -76,19 +103,28 @@ def good(old):
     if old.get("hour") == hour and old.get("list"):
         return old
     with cf.ThreadPoolExecutor(8) as ex:
-        found = [i for v in ex.map(read, SOURCES) for i in v]
-    seen = {k: v for k, v in old.get("seen", {}).items() if NOW - v < 10 * 86400}
-    titles = {k for k in seen}
-    fresh = [i for i in found if i["link"] not in titles and i["title"].lower() not in titles]
+        found = [i for v in ex.map(read, SOURCES) for i in v] + sunny()
+    # Each link and title that was ever shown is remembered for longer than a story can be picked.
+    seen = {k: v for k, v in old.get("seen", {}).items() if NOW - v < 60 * 86400}
+    for link in BEFORE:
+        seen.setdefault(link, NOW)
+    fresh = [i for i in found if i["link"] not in seen and (not i["title"] or i["title"].lower() not in seen)]
     fresh.sort(key=lambda i: (i["warm"], i["time"]), reverse=True)
     print("good unseen", len(fresh), "of", len(found))
-    pick = []
-    for i in fresh:  # three different websites first, then whatever is left
-        if len(pick) < 3 and i["source"] not in [p["source"] for p in pick]:
-            pick.append(i)
-    pick += [i for i in fresh if i not in pick][: 3 - len(pick)]
-    for i in pick:
-        seen[i["link"]] = seen[i["title"].lower()] = NOW
-    cards = [card(i) for i in pick]
-    cards += old.get("list", [])[: 3 - len(cards)]  # a quiet hour: what is new, then the newest of the last set
-    return {"hour": hour, "list": cards, "seen": seen} if cards else old
+    # Three new ones while there are plenty, one an hour when stories run short, so no hour goes without.
+    want, cards, used = 3 if len(fresh) >= 12 else 1, [], set()
+    for again in (False, True):  # three different websites first, then whatever is left
+        for i in list(fresh):
+            if len(cards) >= want or i["source"] in used and not again:
+                continue
+            fresh.remove(i)
+            seen[i["link"]] = NOW
+            c = card(i)
+            if c and c["title"].lower() not in seen:
+                seen[c["title"].lower()] = NOW
+                cards.append(c)
+                used.add(i["source"])
+    if not cards:
+        return old
+    cards += [c for c in old.get("list", []) if c["link"] not in {x["link"] for x in cards}][: 3 - len(cards)]
+    return {"hour": hour, "list": cards, "seen": seen}
