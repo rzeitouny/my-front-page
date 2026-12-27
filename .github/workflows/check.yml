@@ -8,4 +8,4 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - run: python3 check.py || true
+      - run: python3 -c 'import good,json; print(json.dumps(good.good({}).get("list"),indent=1)); [print(i["source"],"|",i["title"]) for s in good.SOURCES for i in good.read(s)]'
