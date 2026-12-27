@@ -756,30 +756,34 @@ if(/BeyondTV/i.test(navigator.userAgent)||/Android/.test(navigator.userAgent)&&s
   .tv,.tv body{overflow:hidden;height:100%;cursor:none}
   .tv body{zoom:var(--z);height:calc(100vh/var(--z));display:flex;flex-direction:column}
   .tv #band{position:static;flex:none;padding:0}
-  .tv #top{display:flex;max-width:none;margin:0;padding:0 24px;height:68px;gap:24px;align-items:center}
+  .tv #top{display:flex;max-width:none;margin:0;padding:0 24px;height:112px;gap:24px;align-items:center}
   .tv #top>:is(button,a,#burger,#matbakhi,#family,#tyabi,#shade,#lost){display:none}
-  .tv #clock{margin-inline-start:auto}
+  .tv #now{flex:1;border:0}
+  .tv #date{font-size:34px}.tv #date span{font-size:34px}
+  .tv #clock{margin-inline-start:auto;padding:0;border:0;gap:0}
+  .tv #clock p{gap:18px;align-items:baseline;justify-content:flex-end;line-height:44px}
+  .tv #clock span{font-size:22px}.tv #clock time{font-size:38px;font-weight:700;min-width:172px;text-align:end}
   .tv .screen{flex:1;min-height:0;display:grid;grid-template-columns:7fr 3fr;gap:16px;max-width:none;width:100%;margin:0;padding:12px 16px 0;box-sizing:border-box}
   .tv main,.tv #tvnews{overflow:hidden;min-height:0;min-width:0}
   .tv #grid{display:block;columns:2;column-gap:16px;max-width:none;margin:0}
   .tv #grid>*{break-inside:avoid;margin:0 0 16px;width:100%}
   .tv #grid .flip button[aria-pressed=false],.tv #grid .stock .spans{display:none}
-  .tv #grid>:is(#news,.tile:not(.cams),.quiz,#bday,.movies){display:none!important}
+  .tv #grid>:is(#news,.tile:not(.cams),.quiz,#bday,.movies,.uv,.trend){display:none!important}
+  .tv #grid .from{display:none}
   .tv #grid :is(.tools,.dots,.turn,.imdb,.later button,.uv button),.tv #bar,.tv #nudge,.tv #menu{display:none!important}
   .tv #wall{display:block;order:-1;background:var(--card);border-radius:18px;padding:14px 16px}
   #wall h2{margin:0;font-size:24px;text-align:center}#wall p{margin:2px 0 10px;text-align:center;color:var(--soft)}
   #wall div{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 0;text-align:center;font-size:19px;line-height:36px}
   #wall small{font-size:13px;font-weight:600;color:var(--soft)}
   #wall i{font-style:normal}#wall i.on{justify-self:center;width:36px;border-radius:50%;background:#d70015;color:#fff;font-weight:700}
-  #tvnews h3{margin:0 0 8px;padding:6px 0;border-bottom:3px solid var(--c);color:var(--c);font-size:19px}
-  #tvnews article{background:var(--card);border-radius:14px;padding:10px;margin-bottom:10px;display:flex;gap:10px;align-items:start}
-  #tvnews article.big{display:block}#tvnews img{width:84px;height:64px;object-fit:cover;border-radius:8px;flex:none}
-  #tvnews .big img{width:100%;height:170px;margin-bottom:8px}
-  #tvnews h4{margin:2px 0 0;font-size:18px;line-height:24px}#tvnews small{color:var(--soft);font-size:13px}
+  #tvnews h3{margin:0 0 14px;padding:6px 0;border-bottom:1px solid var(--line);color:var(--c);font-size:17px}
+  #tvnews article{background:var(--card);border-radius:14px;padding:14px;margin-bottom:18px;display:flex;gap:10px;align-items:start}
+  #tvnews article.big{display:block}#tvnews img{width:100%;height:170px;object-fit:cover;border-radius:8px;margin-bottom:8px}
+  #tvnews h4{margin:4px 0 0;font-size:16px;line-height:23px;font-weight:600}#tvnews small{color:var(--soft);font-size:13px}
   .tv #grid,#tvnews>div{will-change:transform;backface-visibility:hidden}
-  #tvnews section{position:relative;padding:0 0 8px 24px}
-  #tvnews .where{position:absolute;left:0;top:0;bottom:8px;width:18px;overflow:hidden;border-radius:9px;background:var(--c);color:light-dark(#fff,#000)}
-  #tvnews .where span{position:absolute;left:0;top:0;width:18px;writing-mode:vertical-rl;transform:rotate(180deg);height:100%;overflow:hidden;white-space:nowrap;font:700 12px/18px var(--brand);letter-spacing:.06em;text-transform:uppercase}`;
+  #tvnews section{position:relative;padding:0 0 16px 24px}
+  #tvnews .where{position:absolute;left:0;top:0;bottom:8px;width:14px;overflow:hidden;color:var(--c);opacity:.7}
+  #tvnews .where span{position:absolute;left:0;top:0;width:14px;writing-mode:vertical-rl;transform:rotate(180deg);height:100%;overflow:hidden;white-space:nowrap;font:600 10px/14px var(--brand);letter-spacing:.06em;text-transform:uppercase}`;
   document.head.append(css);
   const fit=()=>root.style.setProperty('--z',innerWidth/1280);fit();addEventListener('resize',fit);
 
@@ -804,7 +808,7 @@ if(/BeyondTV/i.test(navigator.userAgent)||/Android/.test(navigator.userAgent)&&s
       // A thin strip down the side says which place is passing
       const name={world:'World',arab:'Arab world',uk:'United Kingdom',us:'United States',lebanon:'Lebanon',israel:'Israel'}[id],strip=el('div','where');strip.dir='ltr';strip.setAttribute('aria-hidden','true');strip.append(el('span','',Array(60).fill(name).join(' \u00B7 ')));s.append(strip);
       [...from.querySelectorAll(':scope>ul>li')].slice(0,6).forEach((l,n)=>{const title=$('h3',l)?.textContent;if(!title)return;const a=el('article',n?'':'big'),box=el('div'),pic=$('.pic',l)?.src;
-        if(pic&&!/default|placeholder/i.test(pic)){const p=new Image();p.alt='';p.referrerPolicy='no-referrer';p.onerror=()=>p.remove();p.src=pic;a.append(p)}
+        if(!n&&pic&&!/default|placeholder/i.test(pic)){const p=new Image();p.alt='';p.referrerPolicy='no-referrer';p.onerror=()=>p.remove();p.src=pic;a.append(p)}
         const h=el('h4','',title);h.dir='auto';box.append(el('small','',$('.logo',l)?.alt||$('.src b',l)?.textContent||''),h);a.append(box);s.append(a)});return s}).filter(Boolean);
     if(parts.length){reel.replaceChildren(...parts);had=v}};
   read().catch(()=>{});setInterval(()=>read().catch(()=>{}),60000);
