@@ -750,7 +750,7 @@ if(/iPad/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.
 // Only the television gets this (or ?tv, to look at it elsewhere). Calendar entries, birthdays and the quiz stay off it: guests see this screen.
 // Newer Android web views hide the model name, so a 1080p Android screen at double scale counts too.
 if(/BeyondTV/i.test(navigator.userAgent)||/Android/.test(navigator.userAgent)&&screen.width===960&&screen.height===540&&devicePixelRatio===2||new URLSearchParams(location.search).has('tv')){
-  const BOX_PACE=14,NEWS_PACE=32,HOLD=8000; // pixels a second on a 1280-wide screen; rest at each end
+  const BOX_PACE=20,NEWS_PACE=40,HOLD=8000; // pixels a second on a 1280-wide screen (30 and 60 on a 1080p one, which step evenly); rest at each end
   const root=document.documentElement;root.classList.add('tv');
   const css=el('style');css.textContent=`
   .tv,.tv body{overflow:hidden;height:100%;cursor:none}
@@ -776,7 +776,10 @@ if(/BeyondTV/i.test(navigator.userAgent)||/Android/.test(navigator.userAgent)&&s
   #tvnews article.big{display:block}#tvnews img{width:84px;height:64px;object-fit:cover;border-radius:8px;flex:none}
   #tvnews .big img{width:100%;height:170px;margin-bottom:8px}
   #tvnews h4{margin:2px 0 0;font-size:18px;line-height:24px}#tvnews small{color:var(--soft);font-size:13px}
-  #tvnews section{padding-bottom:8px}`;
+  .tv #grid,#tvnews>div{will-change:transform;backface-visibility:hidden}
+  #tvnews section{position:relative;padding:0 0 8px 24px}
+  #tvnews .where{position:absolute;left:0;top:0;bottom:8px;width:18px;overflow:hidden;border-radius:9px;background:var(--c);color:light-dark(#fff,#000)}
+  #tvnews .where span{position:absolute;left:0;top:0;width:18px;writing-mode:vertical-rl;transform:rotate(180deg);height:100%;overflow:hidden;white-space:nowrap;font:700 12px/18px var(--brand);letter-spacing:.06em;text-transform:uppercase}`;
   document.head.append(css);
   const fit=()=>root.style.setProperty('--z',innerWidth/1280);fit();addEventListener('resize',fit);
 
@@ -796,8 +799,10 @@ if(/BeyondTV/i.test(navigator.userAgent)||/Android/.test(navigator.userAgent)&&s
   let had=0;
   const read=async()=>{const v=+await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text();if(!(v>had))return;
     const d=new DOMParser().parseFromString(await(await fetch('index.html?'+v,{cache:'no-store'})).text(),'text/html');
-    const parts=['world','arab','uk','us','lebanon','israel'].map(id=>{const from=d.getElementById(id);if(!from)return null;const s=el('section');s.lang=from.lang||'en';s.dir=from.dir||'ltr';s.style.cssText=from.style.cssText;
+    const parts=['world','arab','uk','us','lebanon','israel'].map(id=>{const from=d.getElementById(id);if(!from)return null;const s=el('section');s.lang=from.lang||'en';s.dir=from.dir||'ltr';s.style.setProperty('--c',{world:'light-dark(#0066cc,#4da3ff)',arab:'light-dark(#0066cc,#4da3ff)',uk:'light-dark(#7b2d8e,#c98be0)',us:'light-dark(#a8560f,#e8a15c)',lebanon:'light-dark(#177a3c,#4cc274)',israel:'light-dark(#0b7c85,#48c2cc)'}[id]);
       s.append(el('h3','',$('h2',from)?.textContent||id));
+      // A thin strip down the side says which place is passing
+      const name={world:'World',arab:'Arab world',uk:'United Kingdom',us:'United States',lebanon:'Lebanon',israel:'Israel'}[id],strip=el('div','where');strip.dir='ltr';strip.setAttribute('aria-hidden','true');strip.append(el('span','',Array(60).fill(name).join(' \u00B7 ')));s.append(strip);
       [...from.querySelectorAll(':scope>ul>li')].slice(0,6).forEach((l,n)=>{const title=$('h3',l)?.textContent;if(!title)return;const a=el('article',n?'':'big'),box=el('div'),pic=$('.pic',l)?.src;
         if(pic&&!/default|placeholder/i.test(pic)){const p=new Image();p.alt='';p.referrerPolicy='no-referrer';p.onerror=()=>p.remove();p.src=pic;a.append(p)}
         const h=el('h4','',title);h.dir='auto';box.append(el('small','',$('.logo',l)?.alt||$('.src b',l)?.textContent||''),h);a.append(box);s.append(a)});return s}).filter(Boolean);
@@ -805,15 +810,13 @@ if(/BeyondTV/i.test(navigator.userAgent)||/Android/.test(navigator.userAgent)&&s
   read().catch(()=>{});setInterval(()=>read().catch(()=>{}),60000);
 
   // Both sides move by themselves, each at its own pace. The boxes go down and come back; the news goes on to its end and starts over.
-  const side=(box,pace,back)=>({box,pace,back,y:0,way:1,until:Date.now()+HOLD}),sides=[side($('main'),BOX_PACE,true),side(aside,NEWS_PACE,false)];let last=0;
-  const drift=t=>{requestAnimationFrame(drift);const gone=Math.min(t-last,100)/1000;last=t;
-    for(const s of sides){const inner=s.box.firstElementChild&&s.box.id==='tvnews'?reel:$('#grid'),end=Math.max(0,inner.getBoundingClientRect().height/Number(root.style.getPropertyValue('--z'))-s.box.clientHeight);
-      if(Date.now()<s.until)continue;
-      if(!s.back&&s.y>=end){s.y=0;s.until=Date.now()+HOLD}
-      else{s.y=Math.max(0,Math.min(end,s.y+s.way*s.pace*gone));if(s.back&&end&&(s.way>0?s.y>=end:s.y<=0)){s.way=-s.way;s.until=Date.now()+HOLD}
-        else if(!s.back&&s.y>=end)s.until=Date.now()+HOLD}
-      inner.style.transform='translate3d(0,'+-s.y+'px,0)'}};
-  requestAnimationFrame(drift)}
+  // The browser runs the movement itself (not a script frame by frame), so it stays smooth while the page is busy.
+  const move=(inner,box,pace,back)=>{let run,far=0;const set=()=>{const end=Math.max(0,Math.round(inner.offsetHeight-box.clientHeight));if(Math.abs(end-far)<3)return;
+      const at=run?run.currentTime:0;far=end;run?.cancel();run=null;if(!end)return;
+      const go=end/pace*1000,all=back?2*(HOLD+go):2*HOLD+go,top='translate3d(0,0,0)',low='translate3d(0,'+-end+'px,0)',k=(transform,t)=>({transform,offset:t/all});
+      run=inner.animate(back?[k(top,0),k(top,HOLD),k(low,HOLD+go),k(low,2*HOLD+go),k(top,all)]:[k(top,0),k(top,HOLD),k(low,HOLD+go),k(low,all)],{duration:all,iterations:Infinity});run.currentTime=at};
+    const seen=new ResizeObserver(set);seen.observe(inner);seen.observe(box)};
+  move($('#grid'),$('main'),BOX_PACE,true);move(reel,aside,NEWS_PACE,false)}
 // Beiti Brew, the daily news quiz: four questions about the day before, written from the stories that were on the news page.
 // It opens at midnight in London and closes at 11:59 PM. Every answer is kept at the private address, and on this device until that has worked.
 // The first try had eight questions; it is off the page, and its answers are left out of the scores.
