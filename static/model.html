@@ -370,7 +370,7 @@ const addTools=b=>{const t=el('div','tools'),name=b.getAttribute('aria-label'),b
   b.append(t)};
 // Two photos arrive about every 10 minutes, four cameras in each. This shows cameras 1, 2, 3 and 6.
 // The top of each picture is left out, because the recorder writes a wrong date there.
-const cameras=t=>{const base=t.url.replace(/\/+$/,''),b=el('section','box cams medium'),h=el('header'),p=el('p'),r=el('button'),four=el('button','four'),big=$('#house .four');let at=0,at2=0,shown='',said='',busy=false;
+const cameras=t=>{const at_=new URL(t.url),base=(at_.origin+at_.pathname).replace(/\/+$/,''),k=at_.searchParams.get('k'),pass=k?'&k='+encodeURIComponent(k):'',b=el('section','box cams medium'),h=el('header'),p=el('p'),r=el('button'),four=el('button','four'),big=$('#house .four');let at=0,at2=0,shown='',said='',busy=false;
   b.dataset.id=t.name;b.setAttribute('aria-label',t.name);r.type=four.type='button';r.title='Refresh';r.setAttribute('aria-label','Refresh the cameras');r.append(icon('turn'));four.setAttribute('aria-label','Make the pictures bigger');p.setAttribute('role','status');h.append(el('h2','','Cameras'),p,r);b.append(h,four);
   const NAMES=['1','2','3','6'],make=()=>NAMES.map(n=>{const c=el('canvas');c.width=1184;c.height=476;c.setAttribute('role','img');c.setAttribute('aria-label','Camera '+n);return c}),small=make(),large=make();four.append(...small);big.replaceChildren(...large);four.addEventListener('click',()=>{if(shown)$('#house').showModal()});
   const age=()=>{const s=Math.max(0,Math.round((Date.now()-Math.min(at,at2||at))/1000)),m=Math.floor(s/60),o=Math.floor(m/60),late=!!at&&s>2400;h.classList.toggle('late',late);h.classList.toggle('failed',said==='Update failed');h.classList.toggle('idle',!at||(!!said&&said!=='Update failed'));
@@ -378,7 +378,7 @@ const cameras=t=>{const base=t.url.replace(/\/+$/,''),b=el('section','box cams m
   const photo=src=>new Promise((ok,no)=>{const i=new Image();i.referrerPolicy='no-referrer';i.onload=()=>ok(i);i.onerror=no;i.src=src});
   const look=async asked=>{if(busy||document.hidden||editing)return;busy=true;said='';if(asked)r.classList.add('busy');
     try{const q=await fetch(base+'/info',{cache:'no-store',referrerPolicy:'no-referrer'});if(!q.ok)throw 0;const n=await q.json();if(!n.at)throw 0;const key=n.at+' '+n.at2;
-      if(key!==shown){const[one,two]=await Promise.all([photo(base+'/latest.jpg?t='+n.at),photo(base+'/latest2.jpg?t='+(n.at2||n.at))]);
+      if(key!==shown){const[one,two]=await Promise.all([photo(base+'/latest.jpg?t='+n.at+pass),photo(base+'/latest2.jpg?t='+(n.at2||n.at)+pass)]);
         [[one,0,0],[one,1,0],[one,0,1],[two,1,0]].forEach(([i,x,y],k)=>{const w=i.naturalWidth/2,v=i.naturalHeight/2;for(const c of[small[k],large[k]])c.getContext('2d').drawImage(i,x*w+w*.007,y*v+v*.105,w*.986,v*.88,0,0,c.width,c.height)});at=n.at;at2=n.at2;shown=key}
       else if(asked){said='No newer photo yet';setTimeout(()=>{said='';age()},2500)}}
     catch{said='Update failed';if(at)setTimeout(()=>{said='';age()},4000)}
