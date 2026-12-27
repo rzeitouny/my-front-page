@@ -763,6 +763,7 @@ if(/BeyondTV/i.test(navigator.userAgent)||/Android/.test(navigator.userAgent)&&s
   .tv main,.tv #tvnews{overflow:hidden;min-height:0;min-width:0}
   .tv #grid{display:block;columns:2;column-gap:16px;max-width:none;margin:0}
   .tv #grid>*{break-inside:avoid;margin:0 0 16px;width:100%}
+  .tv #grid .flip button[aria-pressed=false],.tv #grid .stock .spans{display:none}
   .tv #grid>:is(#news,.tile:not(.cams),.quiz,#bday,.movies){display:none!important}
   .tv #grid :is(.tools,.dots,.turn,.imdb,.later button,.uv button),.tv #bar,.tv #nudge,.tv #menu{display:none!important}
   .tv #wall{display:block;order:-1;background:var(--card);border-radius:18px;padding:14px 16px}
@@ -786,6 +787,9 @@ if(/BeyondTV/i.test(navigator.userAgent)||/Android/.test(navigator.userAgent)&&s
     g.append(...'Mon Tue Wed Thu Fri Sat Sun'.split(' ').map(x=>el('small','',x)),...Array.from({length:first},()=>el('i')),...Array.from({length:days},(_,i)=>el('i',i+1===d?'on':'',i+1)));
     wall.replaceChildren(el('h2','',f({month:'long'})+' '+y),el('p','',f({weekday:'long'})+' '+d),g)};
   month();$('#grid').prepend(wall);setInterval(month,60000);
+
+  // Weather and trends show London or the UK, then Lebanon, by themselves; only the name on show is written
+  setInterval(()=>$$('#grid .flip').forEach(f=>{const b=$$('button',f),n=b.findIndex(k=>k.getAttribute('aria-pressed')==='true');if(b.length>1)b[(n+1)%b.length].click()}),20000);
 
   // All six places of the news page, one under the other
   const aside=el('aside');aside.id='tvnews';const reel=el('div');aside.append(reel);$('.screen').append(aside);
