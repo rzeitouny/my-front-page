@@ -21,7 +21,6 @@ SOURCES = [
     ("UPI", "https://rss.upi.com/news/odd_news.rss", False),
     ("CBS News", "https://www.cbsnews.com/latest/rss/us", False),
     ("The Guardian", "https://www.theguardian.com/world/series/the-upside/rss", False),
-    ("The Guardian", "https://www.theguardian.com/lifeandstyle/series/kindness-of-strangers/rss", True),
 ]
 # Shown before the box turned hourly (24 to 27 December 2026).
 BEFORE = {
