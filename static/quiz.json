@@ -255,6 +255,70 @@
      "link": "https://english.news.cn/20261225/bf65752d117f466aa32ba6f9cc3c6646/c.html"
     }
    ]
+  },
+  {
+   "day": "2026-12-28",
+   "opens": "2026-12-28T00:00:00+00:00",
+   "closes": "2026-12-29T00:00:00+00:00",
+   "photo": "https://i.abcnewsfe.com/a/5285cb95-714f-4c15-8df5-7f84e19cb6eb/wirestory_ec925bea72643f417997dfcc51ea3107_16x9.jpg?w=1600",
+   "questions": [
+    {
+     "topic": "Lebanon",
+     "q": "Hezbollah supporters who had blocked the roads to Beirut airport paused their protest on Sunday morning. Why?",
+     "options": [
+      "Rain had flooded the protest site",
+      "To let people attend a commander's funeral",
+      "The government agreed to their demands",
+      "A foreign leader was about to land"
+     ],
+     "right": 1,
+     "why": "The funeral was for a Hezbollah military commander killed in an Israeli strike. The army cleared the road, with bulldozers and by helping passengers with their bags.",
+     "source": "Asharq Al-Awsat",
+     "link": "https://aawsat.com/node/5357275"
+    },
+    {
+     "topic": "UK",
+     "q": "British police chiefs want a new power to use on drivers who fail a roadside drug test. What is it?",
+     "options": [
+      "Crushing the car the same week",
+      "Giving a fine to be paid on the spot",
+      "Fitting a speed limiter to the car",
+      "Taking their licence there and then"
+     ],
+     "right": 3,
+     "why": "The licence would be held back until the court date. From 1 December to Christmas Eve, police arrested about three times as many drug drivers as drink drivers.",
+     "source": "AOL UK",
+     "link": "https://www.aol.co.uk/articles/uk-police-chiefs-call-powers-070046000.html"
+    },
+    {
+     "topic": "US",
+     "q": "Runners in Minnesota set off at midnight after Christmas to cover 71 miles in the cold. What were they honouring?",
+     "options": [
+      "38 Dakota men hanged in 1862",
+      "Firefighters lost in a great blaze",
+      "The first settlers to cross the state",
+      "Soldiers who marched home from war"
+     ],
+     "right": 0,
+     "why": "The men were executed after a war between the Dakota and the US. The runners take turns carrying an eagle staff from Fort Snelling to Mankato.",
+     "source": "ABC News",
+     "link": "https://abcnews.com/US/wireStory/cold-dark-after-christmas-runners-honor-38-dakota-139184649"
+    },
+    {
+     "topic": "World",
+     "q": "The BHV, a famous Paris department store, is closing for good. Its recent troubles included a disputed tie-up with which company?",
+     "options": [
+      "Amazon",
+      "Temu",
+      "Shein",
+      "Primark"
+     ],
+     "right": 2,
+     "why": "The store lasted 170 years. It went into receivership in November and no offer to take it over was good enough to save it.",
+     "source": "La Libre",
+     "link": "https://lalibre.be/economie/entreprises-startup/2026/12/24/le-bhv-fermera-definitivement-ses-portes-le-27-decembre-au-soir-S2KOLJ424VB7BBJD6UQB5L65DU"
+    }
+   ]
   }
  ]
 }
