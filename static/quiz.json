@@ -319,6 +319,70 @@
      "link": "https://lalibre.be/economie/entreprises-startup/2026/12/24/le-bhv-fermera-definitivement-ses-portes-le-27-decembre-au-soir-S2KOLJ424VB7BBJD6UQB5L65DU"
     }
    ]
+  },
+  {
+   "day": "2026-12-29",
+   "opens": "2026-12-29T00:00:00+00:00",
+   "closes": "2026-12-30T00:00:00+00:00",
+   "photo": "https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/1e69/live/55fcc310-0234-11f2-83aa-1be806eb3ef7.jpg",
+   "questions": [
+    {
+     "topic": "Lebanon",
+     "q": "Online rumours spread about a closed truck that police stopped in Khaldeh, south of Beirut. What was inside it?",
+     "options": [
+      "Fireworks for New Year",
+      "Household furniture",
+      "Crates of frozen chicken",
+      "Boxes of medicine"
+     ],
+     "right": 1,
+     "why": "Shuweifat municipality said it was a routine stop. A search with army intelligence found nothing suspicious, and it asked people not to spread rumours.",
+     "source": "Al Jadeed",
+     "link": "https://www.aljadeed.tv/news/%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1-%D9%84%D8%A8%D9%86%D8%A7%D9%86/601127/%D8%B4%D8%A7%D8%AD%D9%86%D8%A9-%D8%A3%D8%AB%D8%A7%D8%AB-%D8%AA%D8%AB%D9%8A%D8%B1-%D8%A8%D9%84%D8%A8%D9%84%D8%A9-%D9%88%D8%A8%D9%84%D8%AF%D9%8A%D8%A9-%D8%A7%D9%84%D8%B4%D9%88%D9%8A%D9%81%D8%A7%D8%AA-%D8%AA%D9%83%D8%B4%D9%81-%D9%88%D8%AA%D9%88%D8%B6%D8%AD/ar"
+    },
+    {
+     "topic": "UK",
+     "q": "Many more over-60s in England now need hospital care for liver damage from drinking. What reason did a senior NHS doctor give?",
+     "options": [
+      "Cheaper drinks in supermarkets",
+      "Longer pub opening hours",
+      "They grew up when drink's harms were less known",
+      "Fewer family doctor appointments"
+     ],
+     "right": 2,
+     "why": "Hospital care for alcohol-related cirrhosis among people aged 60 to 79 is up by more than a third since 2019. The damage builds up over years of heavy drinking.",
+     "source": "UK Pulse",
+     "link": "https://ukpulse.co.uk/news/alcohol-related-liver-disease-surges-in-over-60s-in-england"
+    },
+    {
+     "topic": "US",
+     "q": "President Trump linked the American strike on Cuba to a very old US policy. Which one?",
+     "options": [
+      "The Monroe Doctrine",
+      "The Marshall Plan",
+      "The Truman Doctrine",
+      "The Good Neighbor Policy"
+     ],
+     "right": 0,
+     "why": "The Monroe Doctrine dates from the 19th century and treats the Americas as the US sphere of influence. Trump spoke of a renewed and stronger version of it.",
+     "source": "Al Jazeera",
+     "link": "https://www.aljazeera.com/news/2026/12/28/five-key-takeaways-from-donald-trumps-speech-about-the-us-strikes-in-cuba"
+    },
+    {
+     "topic": "World",
+     "q": "Serbia's student-backed movement has won the presidential election. What had it already won two months earlier?",
+     "options": [
+      "The mayor's race in Belgrade",
+      "A vote on joining the European Union",
+      "A court case against the old president",
+      "A national parliamentary election"
+     ],
+     "right": 3,
+     "why": "The new president, Radomir Saicic, is a chemistry academic. The man who ran Serbia for 14 years, Aleksandar Vucic, had stepped down as president in September.",
+     "source": "ABC News",
+     "link": "https://abcnews.com/International/wireStory/early-official-tally-confirms-student-candidate-saicic-won-139205685"
+    }
+   ]
   }
  ]
 }
