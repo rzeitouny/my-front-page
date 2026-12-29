@@ -383,6 +383,70 @@
      "link": "https://abcnews.com/International/wireStory/early-official-tally-confirms-student-candidate-saicic-won-139205685"
     }
    ]
+  },
+  {
+   "day": "2026-12-30",
+   "opens": "2026-12-30T00:00:00+00:00",
+   "closes": "2026-12-31T00:00:00+00:00",
+   "photo": "https://i.guim.co.uk/img/media/c11456ea075b30f51805b1b3c57331c1926a4e02/493_0_4925_3940/master/4925.jpg?width=700&quality=85&auto=format&fit=max&s=571903d1cb450a383242e18274d37b92",
+   "questions": [
+    {
+     "topic": "Lebanon",
+     "q": "Qlayaat airport in north Lebanon has reopened. How do officials describe its role next to Beirut's airport?",
+     "options": [
+      "It will take over most passenger flights",
+      "It will handle only cargo and aid",
+      "It adds to Beirut's airport, not replaces it",
+      "It will open only when Beirut's is closed"
+     ],
+     "right": 2,
+     "why": "Commercial flights restarted with a trip to Cairo, after a break of about 36 years. The airport is named after President Ren\u00e9 Moawad.",
+     "source": "Alhurra",
+     "link": "https://alhurra.com/63739"
+    },
+    {
+     "topic": "UK",
+     "q": "Oxford researchers have an AI tool that can warn of heart trouble years ahead. What does it study on a scan?",
+     "options": [
+      "The fat around the heart's arteries",
+      "The thickness of the heart's walls",
+      "The shape of the ribs around the heart",
+      "The amount of blood in each chamber"
+     ],
+     "right": 0,
+     "why": "It spots signs of inflammation that the human eye cannot see. It uses a type of CT scan that patients already have, so it needs no extra scan time.",
+     "source": "AOL",
+     "link": "https://www.aol.co.uk/articles/ai-tool-spots-heart-inflammation-170003000.html"
+    },
+    {
+     "topic": "World",
+     "q": "Pope Leo has been given a puppy called Max. What breed is it?",
+     "options": [
+      "Golden Retriever",
+      "Beagle",
+      "Pomeranian",
+      "Chow Chow"
+     ],
+     "right": 3,
+     "why": "Max was born on the anniversary of the day Leo became a priest. The pope also has a white Arabian horse called Proton.",
+     "source": "CBS News",
+     "link": "https://www.cbsnews.com/news/pope-leo-new-chow-chow-puppy-max/"
+    },
+    {
+     "topic": "World",
+     "q": "Helsinki has thousands of shelters built for a nuclear crisis. What are many of them used for in calm times?",
+     "options": [
+      "Storing the country's grain reserves",
+      "Gyms, playgrounds and car parks",
+      "Growing mushrooms and vegetables",
+      "Keeping old government records"
+     ],
+     "right": 1,
+     "why": "Finland plans on having 72 hours to turn them back into working shelters. Across the country they can hold more than three quarters of the population.",
+     "source": "CBS News",
+     "link": "https://www.cbsnews.com/news/inside-nuclear-shelters-beneath-helsinki-finland/"
+    }
+   ]
   }
  ]
 }
