@@ -400,7 +400,7 @@
       "It will open only when Beirut's is closed"
      ],
      "right": 2,
-     "why": "Commercial flights restarted with a trip to Cairo, after a break of about 36 years. The airport is named after President Ren\u00e9 Moawad.",
+     "why": "Commercial flights restarted with a trip to Cairo, after a break of about 36 years. The airport is named after President René Moawad.",
      "source": "Alhurra",
      "link": "https://alhurra.com/63739"
     },
@@ -445,6 +445,70 @@
      "why": "Finland plans on having 72 hours to turn them back into working shelters. Across the country they can hold more than three quarters of the population.",
      "source": "CBS News",
      "link": "https://www.cbsnews.com/news/inside-nuclear-shelters-beneath-helsinki-finland/"
+    }
+   ]
+  },
+  {
+   "day": "2026-12-31",
+   "opens": "2026-12-31T00:00:00+00:00",
+   "closes": "2027-01-01T00:00:00+00:00",
+   "photo": "https://i.guim.co.uk/img/media/c9d12c4c52e6535104fd84a2aa1e0cb877605512/309_0_1349_1080/master/1349.jpg?width=700&quality=85&auto=format&fit=max&s=af1a7c1dcc944244d90d3f1fe9bce4b3",
+   "questions": [
+    {
+     "topic": "Lebanon",
+     "q": "Lebanon's central bank has reviewed the damage to the economy in 2026. What does it say could have kept the cost far smaller?",
+     "options": [
+      "A loan from the IMF",
+      "Staying out of the regional fighting",
+      "Cheaper bank loans for businesses",
+      "A new tax on imports"
+     ],
+     "right": 1,
+     "why": "The bank says the war stopped a slow recovery that had started in 2025. It also says tourism income and money sent from abroad both fell.",
+     "source": "Asharq Al-Awsat",
+     "link": "https://aawsat.com/node/5358509"
+    },
+    {
+     "topic": "UK",
+     "q": "British house prices barely moved in 2026. Which of these areas of England did best?",
+     "options": [
+      "London's outer suburbs",
+      "The East Midlands",
+      "The North",
+      "The South West"
+     ],
+     "right": 2,
+     "why": "Nationwide, which published the figures, blames the weak market on higher borrowing costs after the war on Iran. It expects only a small rise in 2027.",
+     "source": "AOL",
+     "link": "https://www.aol.co.uk/articles/uk-house-price-growth-flatlined-085031000.html"
+    },
+    {
+     "topic": "US",
+     "q": "A judge said President Trump is likely breaking the constitution by letting Wall Street firms pay for something. What?",
+     "options": [
+      "Seeing his posts a moment before the public",
+      "Holding private dinners at the White House",
+      "Suggesting wording for his trade orders",
+      "Listening in on his calls with other leaders"
+     ],
+     "right": 0,
+     "why": "Firms could pay up to 100,000 dollars a month to get the posts milliseconds early. The judge did not stop the president from posting.",
+     "source": "CBS News",
+     "link": "https://www.cbsnews.com/news/trump-truth-social-wall-street-ruling/"
+    },
+    {
+     "topic": "World",
+     "q": "A row broke out before the new Dune film's Chinese premiere was called off. Why did it start?",
+     "options": [
+      "A scene was filmed in Taiwan",
+      "An actor joked about Chinese food",
+      "The trailer showed a disputed map",
+      "A robe was inspired by the Dalai Lama's"
+     ],
+     "right": 3,
+     "why": "The costume designer had mentioned the link in an interview. The film was still cleared to open in Chinese cinemas from 31 December.",
+     "source": "Al Jazeera",
+     "link": "https://www.aljazeera.com/news/2026/12/30/dune-to-show-in-china-after-premiere-cancelled-over-dalai-lama-row"
     }
    ]
   }
