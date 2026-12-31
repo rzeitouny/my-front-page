@@ -511,6 +511,70 @@
      "link": "https://www.aljazeera.com/news/2026/12/30/dune-to-show-in-china-after-premiere-cancelled-over-dalai-lama-row"
     }
    ]
+  },
+  {
+   "day": "2027-01-01",
+   "opens": "2027-01-01T00:00:00+00:00",
+   "closes": "2027-01-02T00:00:00+00:00",
+   "photo": "https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/fd09/live/092ecb80-030b-11ef-9925-2d623391649b.png",
+   "questions": [
+    {
+     "topic": "Lebanon",
+     "q": "President Aoun has called MPs back for an extra session of parliament in January. What is the main item on the agenda?",
+     "options": [
+      "A new election law",
+      "A pay rise for soldiers",
+      "Rules for bank savings",
+      "The state budget for 2027"
+     ],
+     "right": 3,
+     "why": "The session runs from 2 to 31 January. Other bills can be added too.",
+     "source": "MTV Lebanon",
+     "link": "https://www.mtv.com.lb/news/1773253"
+    },
+    {
+     "topic": "UK",
+     "q": "Wildcats have bred in the English countryside for the first time in over a century. Who released the parents into the woods?",
+     "options": [
+      "A group of private landowners",
+      "A London zoo",
+      "The British Army",
+      "A university research team"
+     ],
+     "right": 0,
+     "why": "The cats were let go in Somerset from late 2025. The species had been hunted until it vanished from England.",
+     "source": "UK Pulse",
+     "link": "https://ukpulse.co.uk/news/wildcats-breed-in-english-countryside-for-first-time-in-over-a-century"
+    },
+    {
+     "topic": "US",
+     "q": "A new US law bans Chinese cars for years to come. It also blocks cars linked to which other countries?",
+     "options": [
+      "Mexico and Vietnam",
+      "Cuba and Venezuela",
+      "Russia, Iran and North Korea",
+      "India and Turkey"
+     ],
+     "right": 2,
+     "why": "The reason given is national security. American and Japanese carmakers and labour unions backed the ban.",
+     "source": "ABC News",
+     "link": "https://abcnews.com/US/wireStory/trump-signs-bill-banning-chinese-autos-us-15-139280256"
+    },
+    {
+     "topic": "Arab world",
+     "q": "A metro station in Riyadh was named one of the world's most beautiful. What inspired the pattern on its outer walls?",
+     "options": [
+      "Waves on the Red Sea",
+      "A nearby mountain ridge",
+      "The leaves of date palms",
+      "The stars over the desert"
+     ],
+     "right": 1,
+     "why": "The concrete lattice echoes the Tuwaiq mountains, with triangle openings borrowed from the region's old buildings.",
+     "source": "Asharq Al-Awsat",
+     "link": "https://english.aawsat.com/node/5358708"
+    }
+   ]
   }
  ]
 }
