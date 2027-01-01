@@ -575,6 +575,70 @@
      "link": "https://english.aawsat.com/node/5358708"
     }
    ]
+  },
+  {
+   "day": "2027-01-02",
+   "opens": "2027-01-02T00:00:00+00:00",
+   "closes": "2027-01-03T00:00:00+00:00",
+   "photo": "https://static.independent.co.uk/2026/12/21/13/12/Credit-English-Heritage-(2).jpeg?width=1200&auto=webp&trim=0%2C4%2C4%2C0",
+   "questions": [
+    {
+     "topic": "Lebanon",
+     "q": "UN peacekeepers have started to leave south Lebanon. By when are they due to have finished going?",
+     "options": [
+      "By the spring of 2027",
+      "By the summer of 2027",
+      "By the end of 2027",
+      "By the end of 2030"
+     ],
+     "right": 2,
+     "why": "Their mission ended on 31 December 2026, and they first arrived in 1978. They will leave in stages.",
+     "source": "An-Nahar",
+     "link": "https://www.annahar.com/lebanon/380135/%D8%A7%D9%84%D9%8A%D9%88%D9%86%D9%8A%D9%81%D9%8A%D9%84-%D8%AA%D8%B9%D9%84%D9%86-%D8%A8%D8%AF-%D8%AA%D9%82%D9%84%D9%8A%D8%B5-%D9%82%D9%88%D8%A7%D8%AA%D9%87%D8%A7-%D9%88%D8%A7%D9%84%D8%A7%D9%86%D8%B3%D8%AD%D8%A7%D8%A8-%D9%85%D9%86-%D9%84%D8%A8%D9%86%D8%A7%D9%86"
+    },
+    {
+     "topic": "UK",
+     "q": "Fewer people visited Stonehenge in 2026. What did the charity that runs it mainly blame?",
+     "options": [
+      "Road works on the way there",
+      "The war in Iran",
+      "A higher ticket price",
+      "A very wet summer"
+     ],
+     "right": 1,
+     "why": "English Heritage said the war hit long-haul travel in particular, and many of the site's visitors come from abroad.",
+     "source": "Yahoo News UK",
+     "link": "https://uk.news.yahoo.com/us-war-iran-blame-falling-092025827.html"
+    },
+    {
+     "topic": "US",
+     "q": "California's governor wanted to change hundreds of death sentences to life in prison. What stopped him?",
+     "options": [
+      "A statewide public vote",
+      "An order from the President",
+      "A new law passed by lawmakers",
+      "Too few of the state's top judges backed it"
+     ],
+     "right": 3,
+     "why": "Four judges had to agree and only three did. Two others had stepped aside from the case.",
+     "source": "ABC News",
+     "link": "https://abcnews.com/US/wireStory/california-high-court-rejects-governors-request-commute-hundreds-139294286"
+    },
+    {
+     "topic": "Arab world",
+     "q": "Saudi Arabia has tripled the biggest fine for one offence. Which offence?",
+     "options": [
+      "Leaking secret information",
+      "Flying a drone without a permit",
+      "Dodging taxes",
+      "Driving dangerously fast"
+     ],
+     "right": 0,
+     "why": "The top fine is now 3 million riyals, about 800,000 dollars. Guilty verdicts must also be printed in local newspapers at the offender's cost.",
+     "source": "The National",
+     "link": "https://www.thenationalnews.com/news/mena/2027/01/01/saudi-arabia-triples-maximum-fine-for-leaking-wartime-secrets/"
+    }
+   ]
   }
  ]
 }
